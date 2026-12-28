@@ -1,0 +1,47 @@
+# lrb_functions_auto.toml - written by scripts/find_gaps.py (do not edit by hand): functions reached only through
+# pointers or tail calls, which the analyzer did not assign.
+
+[functions]
+0x822F1728 = {}   # 4 bytes, gap after sub_822F1708, pointed to
+0x82474990 = {}   # 16 bytes, gap after sub_82474988, pointed to
+0x82475F40 = {}   # 8 bytes, gap after sub_82475F38, pointed to
+0x82475F48 = {}   # 8 bytes, gap after sub_82475F38, pointed to
+0x8247C180 = {}   # 8 bytes, gap after sub_8247C178, pointed to
+0x8247CAC0 = {}   # 8 bytes, gap after sub_8247CAB8, pointed to
+0x8247CAC8 = {}   # 8 bytes, gap after sub_8247CAB8, pointed to
+0x8247ECA0 = {}   # 8 bytes, gap after sub_8247EC98, pointed to
+0x8247ECC0 = {}   # 8 bytes, gap after sub_8247ECB8, pointed to
+0x8247ECE0 = {}   # 8 bytes, gap after sub_8247ECD8, pointed to
+0x8247ECE8 = {}   # 8 bytes, gap after sub_8247ECD8, pointed to
+0x8247ECF0 = {}   # 8 bytes, gap after sub_8247ECD8, pointed to
+0x8247ECF8 = {}   # 8 bytes, gap after sub_8247ECD8, pointed to
+0x82481448 = {}   # 40 bytes, gap after sub_82481428, pointed to
+0x82494D90 = {}   # 36 bytes, gap after sub_82494D48, pointed to
+0x82494DD8 = {}   # 28 bytes, gap after sub_82494DB4, pointed to
+0x82507EC0 = {}   # 16 bytes, gap after sub_82507EB0, pointed to
+0x82508180 = {}   # 40 bytes, gap after sub_82508158, pointed to
+0x825081A8 = {}   # 40 bytes, gap after sub_82508158, pointed to
+0x825081D0 = {}   # 40 bytes, gap after sub_82508158, pointed to
+0x825081F8 = {}   # 40 bytes, gap after sub_82508158, pointed to
+0x82508628 = {}   # 32 bytes, gap after sub_82508608, pointed to
+0x82508648 = {}   # 16 bytes, gap after sub_82508608, pointed to
+0x82508658 = {}   # 16 bytes, gap after sub_82508608, pointed to
+0x82508668 = {}   # 16 bytes, gap after sub_82508608, pointed to
+0x82508678 = {}   # 16 bytes, gap after sub_82508608, pointed to
+0x82508688 = {}   # 16 bytes, gap after sub_82508608, pointed to
+0x82508698 = {}   # 16 bytes, gap after sub_82508608, pointed to
+0x825086A8 = {}   # 16 bytes, gap after sub_82508608, pointed to
+0x825086B8 = {}   # 16 bytes, gap after sub_82508608, pointed to
+0x825086C8 = {}   # 16 bytes, gap after sub_82508608, pointed to
+0x825086D8 = {}   # 16 bytes, gap after sub_82508608, pointed to
+0x8257CAF8 = {}   # 16 bytes, gap after sub_8257CAE8, pointed to
+0x8257CB08 = {}   # 116 bytes, gap after sub_8257CAE8, pointed to
+0x825A2310 = {}   # 4 bytes, gap after sub_825A2130, pointed to
+0x825A8E04 = {}   # 8 bytes, gap after sub_825A8CE8, pointed to
+0x825D7CA8 = {}   # 20 bytes, gap after sub_825D7B40, pointed to
+0x82661FF8 = {}   # 56 bytes, gap after sub_82661FC8, pointed to
+0x82662048 = {}   # 24 bytes, gap after sub_82661FC8, pointed to
+0x8269E8E0 = {}   # 44 bytes, gap after sub_8269E818, pointed to
+0x826B2908 = {}   # 24 bytes, gap after sub_826B2788, pointed to
+0x826DCE34 = {}   # 56 bytes, gap after sub_826DC788, pointed to
+0x8272F3D8 = {}   # 24 bytes, gap after sub_8272F1A8, pointed to

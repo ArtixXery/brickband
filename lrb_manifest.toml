@@ -1,0 +1,12 @@
+# Codegen input: the game's executable and the files with the analyzer's corrections.
+# Set up from RB2Recomp's.
+
+[project]
+name = "lrb"
+sdk_version = "0.10.0"
+game_root = "assets"
+
+[entrypoint]
+file_path = "assets/default.xex"
+out_directory_path = "generated/default"
+includes = ["lrb_functions.toml", "lrb_functions_auto.toml"]

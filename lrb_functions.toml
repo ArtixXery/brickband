@@ -1,0 +1,8 @@
+# lrb_functions.toml - manual corrections for the analyzer (default.xex): functions it missed, [[switch_tables]] and
+# [[midasm_hook]]s into src/. Every address must be found in THIS game's executable; Rock Band 2's are in
+# reference/rb2/rb2_functions.toml, as examples only.
+
+[functions]
+# Reached only by tail calls (the first codegen's UnresolvedCall errors, 2026-12-28):
+0x8215A4A0 = {}   # a leaf (lwz r3,128(r3); b 0x8215E238); 0x8220A10C branches to it
+0x8247CAE8 = {}   # a one-instruction thunk (b 0x8247C770); 0x8247CEB4 branches to it
