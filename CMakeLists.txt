@@ -70,6 +70,8 @@ endif()
 
 # Sources. The patches of Rock Band 2 (reference/rb2/src/) come here one by one, with this game's addresses.
 set(LRB_SOURCES
+    src/audio_barrier.cpp
+    src/gpu_wait.cpp
     src/main.cpp
     src/options.cpp
     src/song_key.cpp

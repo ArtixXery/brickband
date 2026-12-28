@@ -6,3 +6,9 @@
 # Reached only by tail calls (the first codegen's UnresolvedCall errors, 2026-12-28):
 0x8215A4A0 = {}   # a leaf (lwz r3,128(r3); b 0x8215E238); 0x8220A10C branches to it
 0x8247CAE8 = {}   # a one-instruction thunk (b 0x8247C770); 0x8247CEB4 branches to it
+
+# The game's waits for the GPU without spinning (src/gpu_wait.cpp, docs/cpu-gpu-waits.md). lrb_gpu_wait_sleep_us = 0 turns
+# it off.
+[[midasm_hook]]
+address = 0x8249BB50   # mflr r12 (entry of sub_8249BB50: a check of a wait for the GPU, its condition still false)
+name = "LRBGpuWaitHook"
