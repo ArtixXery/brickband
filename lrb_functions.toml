@@ -18,3 +18,13 @@ name = "LRBGpuWaitHook"
 address = 0x823698B0   # lis r11,-32255 (sub_82369830, after lfs f0,336(r11): the look's emulate_fps)
 name = "LRBLowFpsHook"
 registers = ["f0"]
+
+# A controller or the keyboard on Guitar Hero III's layout (src/controller_layout.cpp, docs/controllers.md).
+[[midasm_hook]]
+address = 0x821DA564   # addi r3,r1,80 (sub_821DA4C0, after bl 0x82314978 and mr r4,r3: r4 = the player's pad)
+name = "LRBControllerPadHook"
+registers = ["r4"]
+[[midasm_hook]]
+address = 0x826F8628   # stfs f13,80(r1) (sub_826F85E8, JoypadGuitarController's whammy: r3 = JoypadData, f13 = its LY)
+name = "LRBJoypadWhammyHook"
+registers = ["r3", "f13"]

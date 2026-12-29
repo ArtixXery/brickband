@@ -16,3 +16,6 @@ time (hair and hanging things, the camera shake, the menus' button legend: `refe
 ported yet.
 
 **Measuring.** `--lrb_log_fps=true` logs `[fps] game N, stage N` every 5 seconds.
+
+**The counter.** Settings > Display, or `lrb_fps_counter = "fps"` or `"full"` and `lrb_fps_corner` (`src/fps_counter.cpp`): the game's own
+main loop, with either renderer.

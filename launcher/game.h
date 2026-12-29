@@ -91,7 +91,13 @@ inline constexpr bool kNativeXRendererDefault = true;
 // The upscaling row's AMD FSR 3.1 and NVIDIA DLSS (NativeXRenderer's D47-D49, D116: the main 3D view rebuilt from
 // several frames; RecompLauncher 3.6, 3.9): only for a game whose hooks mark its views (native_x_renderer::BeginView
 // and EndViewGeometry, as POTCAWE's). Without them DLSS never runs; false: FSR 1 and NIS only.
-inline constexpr bool kHasDlaa = false;
+inline constexpr bool kHasDlaa = true;
+
+// Settings > Graphics: DLSS's model (Transformer or CNN), resolutions below the game's own for slower cards, and the
+// textures' detail (their mip levels a half or a whole one sharper).
+inline constexpr bool kHasDlssModel = true;
+inline constexpr bool kLowResolutions = true;
+inline constexpr bool kTextureDetail = true;
 
 // The Graphics page's shadow quality row: NativeXRenderer draws the game's shadow maps at a scale of their own
 // (native_x_renderer_shadow_scale, its D92): at least twice or four times the game's resolution. Only where it
@@ -143,11 +149,25 @@ inline constexpr std::array<Language, 5> kLanguages{{
 // Switches of the game's own (src/), each a boolean cvar with a row in the Settings tab (game_types.h's Toggle:
 // {cvar, default, group, needs}); their titles, hints and help are game.cpp's. Only what this game has already: the
 // others of Rock Band 2's (reference/rb2/launcher/game.h) come with their patches.
-inline constexpr std::array<Toggle, 1> kToggles{{
+inline constexpr std::array<Toggle, 7> kToggles{{
+    {"lrb_fx_grain", true, ToggleGroup::kScreenEffects},
+    {"lrb_fx_bloom", true, ToggleGroup::kScreenEffects},
+    {"lrb_fx_color", true, ToggleGroup::kScreenEffects},
+    {"lrb_fx_trails", true, ToggleGroup::kScreenEffects},
     {"lrb_fx_low_fps", false, ToggleGroup::kScreenEffects},
+    {"lrb_fx_depth_of_field", true, ToggleGroup::kScreenEffects},
+    {"lrb_texture_packs", true, ToggleGroup::kModsStage},
 }};
-// Rows of the game's own with several values: none yet.
-inline constexpr std::array<Choice, 0> kChoices{};
+// Rows of the game's own with several values: the depth of field's strength (src/screen_effects.cpp) and the frame rate over
+// the game (src/fps_counter.cpp).
+inline constexpr const char* kDofStrengths[] = {"100", "75", "50", "25"};
+inline constexpr const char* kFpsCounters[] = {"off", "fps", "full"};
+inline constexpr const char* kFpsCorners[] = {"top_left", "top_right", "bottom_left", "bottom_right"};
+inline constexpr std::array<Choice, 3> kChoices{{
+    {"lrb_fx_depth_of_field_strength", kDofStrengths, "100", ToggleGroup::kScreenEffects, " %", false, "lrb_fx_depth_of_field"},
+    {"lrb_fps_counter", kFpsCounters, "off", ToggleGroup::kSmoothness, "", true},
+    {"lrb_fps_corner", kFpsCorners, "top_left", ToggleGroup::kSmoothness, "", true},
+}};
 // Launcher 3.30's Mods > Highway gallery and preview (read from a Neversoft pak): not for this game's engine; its rows
 // above are shown without them.
 inline constexpr bool kHighwayPreview = false;
@@ -213,13 +233,13 @@ inline constexpr const char* kKeyboardTapTarget = "";
 // calibration (the SDK's gamepad_whammy_calibration). A Rock Band guitar's bar is on the right stick's X, as a Guitar
 // Hero guitar's.
 inline constexpr bool kHasWhammy = true;
-// (Off until src/controller_layout.cpp is ported.) Guitar Hero III's controller layout for a controller playing guitar, on by default (src/startup.cpp's
+// Guitar Hero III's controller layout for a controller playing guitar, on by default (src/startup.cpp's
 // gamepad_guitar_layout = "gh3" and keyboard_guitar_layout = "gh3"; the SDK's changes 112 and 125): the game gives a
 // plain controller the vocals, so it is told a controller is a guitar, and in a song a controller on this layout is
 // played by the game's own joypad guitar controller (src/controller_layout.cpp: the frets on LT, LB, RB, RT and A, a
 // fret pressed strums, Overdrive on Back), on buttons of its own (the launcher's "In a song" rows, the SDK's
 // gamepad_song_binds, change 113). The Play style selector on each controller's page and on the Keyboard page.
-inline constexpr bool kHasGh3PadLayout = false;
+inline constexpr bool kHasGh3PadLayout = true;
 // Its "In a song" rows have no open note: Rock Band has none (launcher 3.44).
 inline constexpr bool kHasOpenNote = false;
 // The keyboard playing drums (kHasDrums): its keys apart from the guitar's, in the highway's order, a Rock Band kit

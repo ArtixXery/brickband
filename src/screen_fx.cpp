@@ -1,9 +1,11 @@
-// lrb - the game's screen effects (docs/frame-rate.md). From RB2Recomp's src/screen_fx.cpp, the film frame rate only so
-// far.
+// lrb - the game's screen effects (docs/frame-rate.md). From RB2Recomp's src/screen_fx.cpp, the film frame rate; the
+// others are in src/screen_effects.cpp.
 //
 // A look (RndPostProc, the selected one at [0x8279F054]) can carry an emulate_fps (+336). The main loop asks
 // sub_82369830 what to draw in a frame; with a rate set, the stage is drawn once every 120 / fps half frames and held in
 // between, while the note highway goes on at the full rate. Read as 0, the stage is drawn in every frame.
+
+#include "fps_counter.h"
 
 #include <rex/cvar.h>
 #include <rex/hook.h>
@@ -29,6 +31,7 @@ REX_EXTERN(__imp__sub_82369830);
 // What the main loop draws in this frame: r3 = 3 everything, 1 the world, 2 the characters and the effects, 0 neither.
 REX_HOOK_RAW(sub_82369830) {
   __imp__sub_82369830(ctx, base);
+  lrb::CountFrame();
   if (!REXCVAR_GET(lrb_log_fps)) return;
   using Clock = std::chrono::steady_clock;
   static Clock::time_point start = Clock::now();  // the game's main thread only

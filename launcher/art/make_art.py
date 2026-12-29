@@ -175,7 +175,33 @@ def icon():
     return frames
 
 
+def logo():
+    """../../docs/images/logo.png: the emblem over the name, for the README."""
+    from PIL import Image, ImageDraw, ImageFont
+    w, h, k = 1400, 1010, 2
+    im = Image.new("RGBA", (w * k, h * k))
+    d = ImageDraw.Draw(im)
+    s, cx, cy = 210 * k, w * k / 2, 440 * k
+    for pts, fill in emblem():
+        d.polygon([(cx + s * x, cy + s * y) for x, y in pts], fill=fill)
+    font = ImageFont.truetype(os.path.join(here, "..", "..", "recomp_launcher", "fonts", "texgyreadventor-bold.otf"), 150 * k)
+    word, rest = "BRICK", "BAND"
+    a, b, pad, gap = d.textlength(word, font), d.textlength(rest, font), 36 * k, 34 * k
+    x, y, height = (w * k - (a + 2 * pad + gap + b)) / 2, 790 * k, 180 * k
+    step = (a + 2 * pad) / 5
+    for i in range(5):
+        d.rounded_rectangle((x + step * (i + 0.2), y - 24 * k, x + step * (i + 0.8), y + 10 * k), 8 * k, fill="#ffe24a", outline="#0b0b0d", width=4 * k)
+    d.rounded_rectangle((x, y, x + a + 2 * pad, y + height), 10 * k, fill="#ffd500", outline="#0b0b0d", width=5 * k)
+    d.rectangle((x + 6 * k, y + height - 20 * k, x + a + 2 * pad - 6 * k, y + height - 6 * k), fill="#b89a00")
+    d.text((x + pad, y + height / 2 - 4 * k), word, font=font, fill="#151200", anchor="lm")
+    d.text((x + a + 2 * pad + gap, y + height / 2 - 4 * k), rest, font=font, fill="#f7f7f3", anchor="lm", stroke_width=7 * k, stroke_fill="#0b0b0d")
+    im = im.resize((w, h), Image.LANCZOS)
+    os.makedirs(os.path.join(here, "..", "..", "docs", "images"), exist_ok=True)
+    im.crop(im.getbbox()).save(os.path.join(here, "..", "..", "docs", "images", "logo.png"), optimize=True)
+
+
 if __name__ == "__main__":
     background()
     emblem_svg()
     icon()
+    logo()

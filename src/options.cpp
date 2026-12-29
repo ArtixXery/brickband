@@ -25,6 +25,9 @@
 REXCVAR_DEFINE_BOOL(lrb_xenos_render_scale, true, "LRB",
                     "Draw at the launcher's internal resolution (draw_resolution_scale_x/y above 1); off: always 1x");
 
+REXCVAR_DEFINE_BOOL(lrb_texture_packs, true, "LRB",
+                    "Draw the images of the textures folder beside the executable in place of the game's textures (NativeXRenderer)");
+
 namespace lrb {
 namespace {
 
@@ -175,6 +178,13 @@ void LoadLauncherOptions(const std::filesystem::path& options_path,
       !rex::cvar::Query<bool>("native_x_renderer") && rex::cvar::Query<bool>("present_letterbox")) {
     rex::cvar::SetFlagByName("present_letterbox", "false");
     REXLOG_INFO("[options] present_letterbox set to false: " GAME_ULTRAWIDE_CVAR " stretches the image");
+  }
+
+  // The players' texture packs: images named by a texture's hash in textures/ beside the executable (docs/textures.md).
+  if (REXCVAR_GET(lrb_texture_packs) && rex::cvar::Query<std::string>("native_x_renderer_texture_replacements").empty() &&
+      std::filesystem::is_directory(options_path.parent_path() / "textures")) {
+    rex::cvar::SetFlagByName("native_x_renderer_texture_replacements", "textures");
+    REXLOG_INFO("[options] texture packs: the images of textures/");
   }
 
   bool fullscreen = rex::cvar::Query<bool>("fullscreen");

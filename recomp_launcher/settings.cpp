@@ -1094,6 +1094,10 @@ std::vector<int> NativeHeights(Size output, double image_aspect, int keep) {
       heights.push_back(height);
     }
   }
+  // Above the screen's (Brick Band): one and a half times and twice its lines, brought down to it (supersampling).
+  for (int height : {highest * 2, highest * 3 / 2}) {
+    if (height <= 4320 && std::find(heights.begin(), heights.end(), height) == heights.end()) heights.push_back(height);
+  }
   std::sort(heights.begin(), heights.end(), std::greater<>());
   heights.insert(heights.begin(), 0);
   return heights;

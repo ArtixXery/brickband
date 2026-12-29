@@ -810,6 +810,8 @@ void App::SettingsPage(const ImRect& rect) {
             text = std::string(t_.automatic) + " (" + text + ")";
           } else if (size == Size{kGuestWidth, kGuestHeight}) {
             text += std::string(" ") + t_.original;
+          } else if (size.second > output.second) {
+            text += " \xC2\xB7 SSAA";
           }
           row.values.push_back(std::move(text));
           if (heights[i] == o.native_height) row.index = int(i);

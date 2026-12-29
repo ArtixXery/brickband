@@ -10,12 +10,16 @@
 #include <rex/logging.h>
 #include <rex/system/kernel_state.h>
 #include <rex/system/xthread.h>
+#include <rex/ui/imgui_dialog.h>
 
 #include <native_x_renderer/native_x_renderer.h>
 
 #include <fstream>
+#include <memory>
 #include <string>
 
+#include "controller_layout.h"
+#include "fps_counter.h"
 #include "native_x_renderer_lrb.h"
 #include "options.h"
 #include "project.h"
@@ -90,10 +94,16 @@ class LrbApp : public rex::ReXApp {
     if (window()) {
       window()->SetTitle(GAME_TITLE);
     }
+    // A controller or the keyboard on Guitar Hero III's layout has its song buttons only while a song runs.
+    lrb::InitializeControllerLayout();
     // Its hooks are pass-throughs until this.
     native_x_renderer::Initialize(lrb::NativeXRendererProfile(), runtime() ? runtime()->graphics_system() : nullptr, window(),
                                   runtime() ? runtime()->cache_root() : std::filesystem::path());
   }
+
+  // The frame rate over the game (src/fps_counter.cpp).
+  void OnCreateDialogs(rex::ui::ImGuiDrawer* drawer) override { fps_counter_ = lrb::CreateFpsCounter(drawer); }
+  void OnShutdown() override { fps_counter_.reset(); }
 
   // On exit, log whether the game asked to launch another executable.
   void OnGuestThreadExit(rex::system::XThread* thread) override {
@@ -106,4 +116,7 @@ class LrbApp : public rex::ReXApp {
     REXLOG_INFO("[lrb] Title exited. launch_path='{}' flags=0x{:X} launch_data={} bytes",
                 ld.launch_path, ld.launch_flags, ld.launch_data.size());
   }
+
+ private:
+  std::unique_ptr<rex::ui::ImGuiDialog> fps_counter_;
 };

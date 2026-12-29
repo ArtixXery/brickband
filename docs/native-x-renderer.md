@@ -25,7 +25,15 @@ are drawn after it.
 **Version.** The submodule is at `650be87`, the last ones under the MIT license; later ones are GPL 3.0. Building it needs
 the Build Tools' ATL component (`Microsoft.VisualStudio.Component.VC.ATL`).
 
-**Not done.** Ultrawide, DLSS and FSR 3.1 (they need the game's views marked), a list of shaders compiled before playing
+**FSR 3.1 and DLSS.** The main 3D view is found from the draws and ends at the same copy, so the upscalers run there: FSR 3.1 in
+600 of 600 frames, in the lobby. DLSS takes the same way and needs an NVIDIA RTX card: not tried. They write no alpha, and this
+engine keeps in the scene's how much each pixel blooms: with 1 everywhere the whole scene glowed.
+`patches/native_x_renderer-keep-scene-alpha.patch` writes their image back with the game's alpha; CMake applies it. FSR 4 is
+Direct3D 12's only.
+
+**Resolutions.** From 360 lines to twice the screen's (`native_x_renderer_resolution_scale`, times 720 lines).
+
+**Not done.** Ultrawide, frame generation, a list of shaders compiled before playing
 (the first time an effect shows, it may come a moment late), and the fence stamps of `reference/rb2/docs/fence-stamps.md`.
 
 **Turning it off.** The launcher's renderer row, or `--native_x_renderer=false`.

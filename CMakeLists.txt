@@ -71,10 +71,13 @@ endif()
 set(LRB_SOURCES
     src/ark.cpp
     src/audio_barrier.cpp
+    src/controller_layout.cpp
+    src/fps_counter.cpp
     src/gpu_wait.cpp
     src/main.cpp
     src/native_x_renderer_lrb.cpp
     src/options.cpp
+    src/screen_effects.cpp
     src/screen_fx.cpp
     src/song_key.cpp
     src/startup.cpp
@@ -92,6 +95,21 @@ add_dependencies(lrb lrb_sources_marker)
 
 # NativeXRenderer: the native renderer (src/native_x_renderer_lrb.cpp: hooks and profile), and NVIDIA's runtime beside the
 # executable.
+# This project's changes to it (patches/), applied to the submodule's files the first time.
+find_package(Git QUIET)
+file(GLOB NXR_PATCHES "${CMAKE_CURRENT_SOURCE_DIR}/patches/native_x_renderer-*.patch")
+foreach(patch ${NXR_PATCHES})
+    execute_process(COMMAND "${GIT_EXECUTABLE}" apply --reverse --check "${patch}"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/native_x_renderer" RESULT_VARIABLE missing OUTPUT_QUIET ERROR_QUIET)
+    if(missing)
+        execute_process(COMMAND "${GIT_EXECUTABLE}" apply "${patch}"
+            WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/native_x_renderer" RESULT_VARIABLE failed)
+        if(failed)
+            message(FATAL_ERROR "${patch} does not apply to native_x_renderer")
+        endif()
+        message(STATUS "Applied ${patch}")
+    endif()
+endforeach()
 add_subdirectory(native_x_renderer)
 target_link_libraries(lrb PRIVATE native_x_renderer)
 native_x_renderer_copy_runtime(lrb)

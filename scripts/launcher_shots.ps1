@@ -23,6 +23,6 @@ function Shot($n) { Start-Sleep -Milliseconds 450; $r = New-Object Shots+Rect; [
   $b = New-Object Drawing.Bitmap ($r.R - $r.L), ($r.B - $r.T); $g = [Drawing.Graphics]::FromImage($b); $dc = $g.GetHdc()
   [void][Shots]::PrintWindow($h, $dc, 2); $g.ReleaseHdc($dc); $b.Save("$root\out\launcher_$n.png"); $g.Dispose(); $b.Dispose() }
 Shot 'home'
-Key 0x28 5; Shot 'home_settings'; Key 0x0D; Shot 'settings'
+Key 0x28 5; Shot 'home_settings'; Key 0x0D; Shot 'settings'; Key 0x25; Key 0x28; Shot 'graphics'; Key 0x28; Shot 'effects'
 Key 0x51; Shot 'controls'; Key 0x51 2; Shot 'achievements'; Key 0x51; Shot 'dlc'; Key 0x1B; Key 0x1B; Shot 'quit'
 if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }

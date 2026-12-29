@@ -129,11 +129,11 @@ gamepad_whammy_rest = true
 # (yellow), RT (blue) and A (orange), a fret pressed strums (letting one go never does), Overdrive on the D-pad or
 # Back, the whammy bar on either stick. The menus and the pause menu keep the guitar's buttons (A, B, the D-pad).
 # "guitar": an Xbox 360 guitar's, frets on A, B, Y, X and LB, strumming on the D-pad.
-gamepad_guitar_layout = "guitar"
+gamepad_guitar_layout = "gh3"
 # The keyboard playing guitar the same (keyboard_guitar_layout, the SDK's change 125): in a song a fret key pressed
 # strums and the arrows do nothing, Overdrive on Back's keys, the whammy bar on the right stick's key; the menus keep
 # the keys as they are. "guitar": the arrows strum.
-keyboard_guitar_layout = "guitar"
+keyboard_guitar_layout = "gh3"
 # Start pressed on a second controller: the game asks that controller to sign in, and only the first
 # has a profile. The sign-in UI closes as when the player cancels it (the Guitar Hero games waited for
 # that controller's profile forever with the SDK default).

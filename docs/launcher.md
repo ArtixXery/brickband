@@ -14,7 +14,7 @@ Its code is in `recomp_launcher/`: RecompLauncher by Gustavo Garcia as RB2Recomp
 | `src/options.cpp`, `src/startup.cpp` | The game reads `lrb_options.toml` and the profile |
 
 Left out until their patches are ported: ultrawide, the microphone, the note highway's and the
-gameplay's mods, Guitar Hero III's controller layout. The DLC page is shown and not tried yet. No updates are looked for
+gameplay's mods. The DLC page is shown and not tried yet. No updates are looked for
 (`kReleasesApi` is empty).
 
 The profiles live in `%APPDATA%\LRBRecomp`. The first time, it
