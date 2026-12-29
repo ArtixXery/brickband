@@ -35,37 +35,18 @@ if(WIN32)
 endif()
 set(REXGLUE_USE_VULKAN ON CACHE BOOL "Enable the Vulkan graphics backend")
 
-include(generated/rexglue.cmake)
+add_subdirectory("${REXSDK_DIR}" rexglue-sdk)
 
-# The first build of a fresh tree runs the codegen, which writes generated/default/sources.cmake;
-# CMake has to configure again to pick up the generated sources (otherwise the link fails with
-# PPCImageConfig). A marker file holds the sources.cmake this configure saw and is a configure
-# dependency; it is refreshed with copy_if_different after the codegen, so it only changes (and
-# triggers a new configure) when the list of generated sources changes. Ninja brings configure
-# dependencies up to date before building anything else, so the first build runs the codegen,
-# configures again and goes on within the same command. (The codegen stamp itself cannot be the
-# dependency: the codegen touches it on every run.)
-set(LRB_CODEGEN_DIR "${CMAKE_CURRENT_SOURCE_DIR}/generated/default")
-set(LRB_SOURCES_MARKER "${LRB_CODEGEN_DIR}/sources.cmake.configured")
-if(EXISTS "${LRB_CODEGEN_DIR}/sources.cmake")
-    file(COPY_FILE "${LRB_CODEGEN_DIR}/sources.cmake" "${LRB_SOURCES_MARKER}" ONLY_IF_DIFFERENT)
-elseif(NOT EXISTS "${LRB_SOURCES_MARKER}")
-    file(WRITE "${LRB_SOURCES_MARKER}" "")
-endif()
-add_custom_command(
-    OUTPUT "${LRB_SOURCES_MARKER}"
-    COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-            "${LRB_CODEGEN_DIR}/sources.cmake" "${LRB_SOURCES_MARKER}"
-    DEPENDS "${LRB_CODEGEN_DIR}/codegen.build.stamp"
-    COMMENT "Checking the list of generated sources"
-    VERBATIM)
-add_custom_target(lrb_sources_marker DEPENDS "${LRB_SOURCES_MARKER}")
-# Without the game's executable there is nothing to generate: the SDK's own targets can still be built.
-if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/assets/default.xex")
-    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${LRB_SOURCES_MARKER}")
-else()
-    message(WARNING "assets/default.xex is missing (assets/README.md): only the SDK can be built. Configure again after adding it.")
-endif()
+# The game's own code is not in this program: lrb_game.dll, built from the player's disc (gamekit/README.md). Both sides
+# of the bridge are written again whenever a hook changes.
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/make_bridge.py"
+    COMMAND_ERROR_IS_FATAL ANY OUTPUT_VARIABLE bridge OUTPUT_STRIP_TRAILING_WHITESPACE)
+message(STATUS "${bridge}")
+file(GLOB BRIDGE_INPUTS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp" "${CMAKE_CURRENT_SOURCE_DIR}/lrb_*.toml"
+    "${CMAKE_CURRENT_SOURCE_DIR}/gamekit/include/*" "${CMAKE_CURRENT_SOURCE_DIR}/gamekit/include/rex/*")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${BRIDGE_INPUTS}
+    "${CMAKE_CURRENT_SOURCE_DIR}/scripts/make_bridge.py" "${CMAKE_CURRENT_SOURCE_DIR}/builder/builder.cpp")
 
 # Sources. The patches of Rock Band 2 (reference/rb2/src/) come here one by one, with this game's addresses.
 set(LRB_SOURCES
@@ -73,6 +54,7 @@ set(LRB_SOURCES
     src/audio_barrier.cpp
     src/controller_layout.cpp
     src/fps_counter.cpp
+    src/game_library.cpp
     src/gpu_wait.cpp
     src/main.cpp
     src/native_x_renderer_lrb.cpp
@@ -90,8 +72,9 @@ else()
     add_executable(lrb ${LRB_SOURCES})
 endif()
 
-rexglue_setup_target(lrb GPU_PLUGINS xenos)
-add_dependencies(lrb lrb_sources_marker)
+target_include_directories(lrb PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_link_libraries(lrb PRIVATE rex::runtime)
+rexglue_configure_target(lrb GPU_PLUGINS xenos)
 
 # NativeXRenderer: the native renderer (src/native_x_renderer_lrb.cpp: hooks and profile), and NVIDIA's runtime beside the
 # executable.
@@ -153,5 +136,27 @@ if(WIN32)
         target_compile_definitions(lrb_launcher PRIVATE RECOMP_HAS_ICON)
         set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
             "${CMAKE_CURRENT_SOURCE_DIR}/res/icon.ico")
+    endif()
+endif()
+
+# The kit beside the program: what turns the player's disc into lrb_game.dll (gamekit/README.md). The compiler is the one
+# this project is built with; brickband-build.exe runs it, as the launcher does.
+if(WIN32)
+    add_executable(brickband_build builder/main.cpp builder/builder.cpp)
+    set_target_properties(brickband_build PROPERTIES OUTPUT_NAME "brickband-build")
+    target_link_options(brickband_build PRIVATE -municode)
+    set(KIT "$<TARGET_FILE_DIR:lrb>/kit")
+    add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/kit.stamp"
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/make_kit.py" --llvm "${CMAKE_CXX_COMPILER}"
+                --rexglue "$<TARGET_FILE:rex::rexglue>" --runtime "$<TARGET_FILE:rex::runtime>" --out "${KIT}"
+        COMMAND "${CMAKE_COMMAND}" -E touch "${CMAKE_BINARY_DIR}/kit.stamp"
+        DEPENDS ${BRIDGE_INPUTS} gamekit/bridge.cpp scripts/make_kit.py rex::rexglue rex::runtime
+        COMMENT "Gathering the game kit" VERBATIM)
+    add_custom_target(game_kit ALL DEPENDS "${CMAKE_BINARY_DIR}/kit.stamp")
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/assets/default.xex")
+        add_custom_target(game_library ALL
+            COMMAND brickband_build "$<TARGET_FILE_DIR:lrb>" "${CMAKE_CURRENT_SOURCE_DIR}/assets/default.xex"
+            DEPENDS lrb brickband_build game_kit
+            COMMENT "The game's library, if it changed" USES_TERMINAL VERBATIM)
     endif()
 endif()

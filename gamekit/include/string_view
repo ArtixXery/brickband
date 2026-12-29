@@ -1,0 +1,10 @@
+// Brick Band - gamekit: what the generated code needs of this header, and no more (gamekit/README.md).
+#pragma once
+#include <stddef.h>
+namespace std {
+struct string_view {
+  constexpr string_view(const char* s, size_t n) : s_(s), n_(n) {}
+  const char* s_;
+  size_t n_;
+};
+}  // namespace std

@@ -1,0 +1,6 @@
+// Brick Band - gamekit: what the generated code needs of this header, and no more (gamekit/README.md).
+#pragma once
+namespace std {
+template <class To, class From>
+constexpr To bit_cast(const From& from) noexcept { return __builtin_bit_cast(To, from); }
+}  // namespace std

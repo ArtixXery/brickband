@@ -20,6 +20,7 @@
 
 #include "controller_layout.h"
 #include "fps_counter.h"
+#include "game_library.h"
 #include "native_x_renderer_lrb.h"
 #include "options.h"
 #include "project.h"
@@ -34,7 +35,7 @@ class LrbApp : public rex::ReXApp {
   static std::unique_ptr<rex::ui::WindowedApp> Create(
       rex::ui::WindowedAppContext& ctx) {
     return std::unique_ptr<LrbApp>(new LrbApp(ctx, "lrb",
-        PPCImageConfig));
+        lrb::OpenGameLibrary()));
   }
 
   // Other hooks the SDK offers (rex/rex_app.h): OnPostInitLogging, OnLoadXexImage, OnPostLoadXexImage.
@@ -77,9 +78,10 @@ class LrbApp : public rex::ReXApp {
   void OnPostLoadXexImage() override {
     const std::string path = REXCVAR_GET(lrb_dump_image);
     if (path.empty() || !runtime()) return;
+    const rex::PPCImageInfo& image = lrb::OpenGameLibrary();
     std::ofstream f(path, std::ios::binary);
-    f.write(reinterpret_cast<const char*>(runtime()->virtual_membase() + REX_IMAGE_BASE), REX_IMAGE_SIZE);
-    REXLOG_INFO("[startup] Image {:08X}, {} bytes, written to {}", uint32_t(REX_IMAGE_BASE), uint32_t(REX_IMAGE_SIZE), path);
+    f.write(reinterpret_cast<const char*>(runtime()->virtual_membase() + image.image_base), image.image_size);
+    REXLOG_INFO("[startup] Image {:08X}, {} bytes, written to {}", image.image_base, image.image_size, path);
   }
 
   // NativeXRenderer's tool modes (the shaders compiled before playing), run instead of the game.

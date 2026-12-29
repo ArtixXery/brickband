@@ -1,0 +1,12 @@
+// Brick Band - gamekit: what the generated code needs of this header, and no more (gamekit/README.md).
+#pragma once
+namespace std {
+template <class K, class V>
+class unordered_map {  // no entries, ever (csetjmp)
+ public:
+  struct entry { K first; V second; };
+  V& operator[](const K&) { __builtin_trap(); }
+  entry* find(const K&) { return nullptr; }
+  entry* end() { return nullptr; }
+};
+}  // namespace std

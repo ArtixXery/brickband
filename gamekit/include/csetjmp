@@ -1,0 +1,6 @@
+// Brick Band - gamekit: what the generated code needs of this header, and no more (gamekit/README.md).
+#pragma once
+// The game calls neither: an executable that did could not be built with the kit.
+struct jmp_buf { int none; };
+int setjmp(jmp_buf&) = delete;
+[[noreturn]] inline void longjmp(jmp_buf&, int) { __builtin_trap(); }

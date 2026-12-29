@@ -1,0 +1,19 @@
+// Brick Band - gamekit: what the generated code needs of this header, and no more (gamekit/README.md).
+#pragma once
+namespace std {
+enum memory_order { memory_order_relaxed, memory_order_consume, memory_order_acquire, memory_order_release, memory_order_acq_rel, memory_order_seq_cst };
+__attribute__((always_inline)) inline void atomic_thread_fence(memory_order) noexcept { __atomic_thread_fence(__ATOMIC_SEQ_CST); }
+template <class T>
+class atomic {
+ public:
+  constexpr atomic(T v = {}) : v_(v) {}
+  T load(memory_order = memory_order_seq_cst) const { return __atomic_load_n(&v_, __ATOMIC_SEQ_CST); }
+  T fetch_add(T n) { return __atomic_fetch_add(&v_, n, __ATOMIC_SEQ_CST); }
+  T fetch_sub(T n) { return __atomic_fetch_sub(&v_, n, __ATOMIC_SEQ_CST); }
+  bool compare_exchange_strong(T& expected, T desired, memory_order = memory_order_seq_cst, memory_order = memory_order_seq_cst) {
+    return __atomic_compare_exchange_n(&v_, &expected, desired, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
+  }
+ private:
+  T v_;
+};
+}  // namespace std

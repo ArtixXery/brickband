@@ -1,0 +1,4 @@
+// Brick Band - gamekit: what the generated code needs of this header, and no more (gamekit/README.md).
+#pragma once
+#include <stdlib.h>
+namespace std { [[noreturn]] inline void abort() { __builtin_trap(); } }
