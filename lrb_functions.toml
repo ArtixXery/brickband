@@ -28,3 +28,7 @@ registers = ["r4"]
 address = 0x826F8628   # stfs f13,80(r1) (sub_826F85E8, JoypadGuitarController's whammy: r3 = JoypadData, f13 = its LY)
 name = "LRBJoypadWhammyHook"
 registers = ["r3", "f13"]
+[[midasm_hook]]
+address = 0x826F8308   # mr r4,r30 (sub_826F81F8, its fret pressed: after li r5,0, "not strummed", for the note judge)
+name = "LRBJoypadStrumHook"
+registers = ["r5"]

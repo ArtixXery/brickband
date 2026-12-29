@@ -160,7 +160,17 @@ void LRBJoypadWhammyHook(PPCRegister& r3, PPCRegister& f13) {
   f13.f64 = std::clamp((std::min(push, 1.0) - kDeadZone) / (1.0 - kDeadZone), 0.0, 1.0);
 }
 
+// [[midasm_hook]] 0x826F8308 (sub_826F81F8, JoypadGuitarController's fret pressed: r5, whether the swing is a strum). The
+// game says 0, and this game's judge (sub_82161EF8) then takes only the notes that need no strum: every other one was
+// missed. 1, as the real guitar's strum bar says (sub_826F9760).
+void LRBJoypadStrumHook(PPCRegister& r5) { r5.u64 = 1; }
+
 namespace lrb {
+
+void SongTriggers(uint32_t user, uint8_t* triggers) {
+  if ((triggers[0] | triggers[1]) == 0 || !InSong() || !rex::input::PlaysGh3Layout(user)) return;
+  for (int i = 0; i < 2; ++i) triggers[i] = triggers[i] != 0;
+}
 
 void InitializeControllerLayout() { rex::input::SetTapGateFunction(InSong); }
 

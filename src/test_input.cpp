@@ -2,7 +2,9 @@
 // keyboard and no window in front (scripts/game_shots.ps1).
 //
 // "13:start 4:a 4:down": wait 13 s from the game's first look at the controller, press Start for 0.12 s, wait 4 s...
-// Buttons: start back a b x y lb up down left right.
+// Buttons: start back a b x y lb rb lt rt up down left right; several at once with "+" (lt+rt).
+
+#include "controller_layout.h"
 
 #include <rex/cvar.h>
 #include <rex/hook.h>
@@ -28,14 +30,19 @@ constexpr double kHeld = 0.12;
 
 struct Press {
   double at;
-  uint16_t button;
+  uint32_t button;  // the pad's bits, and the triggers above them
   std::string name;
 };
 
-uint16_t ButtonNamed(std::string_view name) {
-  constexpr std::pair<std::string_view, uint16_t> kButtons[] = {
+constexpr uint32_t kLeftTrigger = 0x10000, kRightTrigger = 0x20000;
+
+uint32_t ButtonNamed(std::string_view name) {
+  if (const size_t plus = name.find('+'); plus != std::string_view::npos) {
+    return ButtonNamed(name.substr(0, plus)) | ButtonNamed(name.substr(plus + 1));
+  }
+  constexpr std::pair<std::string_view, uint32_t> kButtons[] = {
       {"up", 0x1},    {"down", 0x2},  {"left", 0x4}, {"right", 0x8}, {"start", 0x10}, {"back", 0x20},
-      {"lb", 0x100},  {"a", 0x1000},  {"b", 0x2000}, {"x", 0x4000},  {"y", 0x8000}};
+      {"lb", 0x100},  {"rb", 0x200}, {"lt", kLeftTrigger}, {"rt", kRightTrigger}, {"a", 0x1000},  {"b", 0x2000}, {"x", 0x4000},  {"y", 0x8000}};
   for (const auto& [n, b] : kButtons) {
     if (n == name) return b;
   }
@@ -60,11 +67,9 @@ const std::vector<Press>& Script() {
 
 }  // namespace
 
-// XInputGetState(r3 = the user, r4 = the state: the packet's number, then the buttons).
-REX_HOOK_RAW(sub_826D83E0) {
-  const uint32_t user = ctx.r3.u32;
-  const uint32_t state = ctx.r4.u32;
-  __imp__sub_826D83E0(ctx, base);
+namespace {
+
+void PressScripted(PPCContext& ctx, uint8_t* base, uint32_t user, uint32_t state) {
   if (user != 0 || ctx.r3.u32 != 0 || Script().empty()) return;
   using Clock = std::chrono::steady_clock;
   static const Clock::time_point start = Clock::now();
@@ -79,6 +84,19 @@ REX_HOOK_RAW(sub_826D83E0) {
     }
     base[state + 4] |= uint8_t(press.button >> 8);
     base[state + 5] |= uint8_t(press.button);
+    if (press.button & kLeftTrigger) base[state + 6] = 0xFF;
+    if (press.button & kRightTrigger) base[state + 7] = 0xFF;
     base[state + 3] ^= 0x55;  // another packet
   }
+}
+
+}  // namespace
+
+// XInputGetState(r3 = the user, r4 = the state: the packet's number, then the buttons).
+REX_HOOK_RAW(sub_826D83E0) {
+  const uint32_t user = ctx.r3.u32;
+  const uint32_t state = ctx.r4.u32;
+  __imp__sub_826D83E0(ctx, base);
+  PressScripted(ctx, base, user, state);
+  if (ctx.r3.u32 == 0) lrb::SongTriggers(user, base + state + 6);
 }

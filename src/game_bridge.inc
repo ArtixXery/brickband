@@ -1,7 +1,7 @@
 // Written by scripts/make_bridge.py: do not edit.
 // The program's side of the bridge (src/game_library.cpp includes it).
 
-constexpr char kKit[] = "413fb04d799f8751";
+constexpr char kKit[] = "a2c15fba43a0cf7b";
 PPCFunc* original_82160DB8 = nullptr;
 PPCFunc* original_821DA4C0 = nullptr;
 PPCFunc* original_82369830 = nullptr;
@@ -149,6 +149,7 @@ void LRBGpuWaitHook();
 void LRBLowFpsHook(PPCRegister&);
 void LRBControllerPadHook(PPCRegister&);
 void LRBJoypadWhammyHook(PPCRegister&, PPCRegister&);
+void LRBJoypadStrumHook(PPCRegister&);
 
 namespace {
 
@@ -213,4 +214,5 @@ void* const kMidasm[] = {
     reinterpret_cast<void*>(&LRBLowFpsHook),
     reinterpret_cast<void*>(&LRBControllerPadHook),
     reinterpret_cast<void*>(&LRBJoypadWhammyHook),
+    reinterpret_cast<void*>(&LRBJoypadStrumHook),
 };

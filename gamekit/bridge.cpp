@@ -7,7 +7,7 @@
 
 extern "C" {
 BrickBandHost brickband_host{};
-__declspec(dllexport) extern const char brickband_kit[] = "413fb04d799f8751";
+__declspec(dllexport) extern const char brickband_kit[] = "a2c15fba43a0cf7b";
 int _fltused = 1;
 double __cdecl fma(double a, double b, double c) { return brickband_host.fma(a, b, c); }
 float __cdecl log2f(float x) { return brickband_host.log2f(x); }
@@ -189,11 +189,12 @@ extern "C" REX_FUNC(sub_826D83E0) { brickband_hooks[44].hook(ctx, base); }
 extern "C" REX_FUNC(sub_8270B568) { brickband_hooks[45].hook(ctx, base); }
 
 // Its hooks in the middle of a function, set by the program before the game starts.
-extern "C" __declspec(dllexport) void* brickband_midasm[5] = {};
+extern "C" __declspec(dllexport) void* brickband_midasm[6] = {};
 void LRBGpuWaitHook() { reinterpret_cast<void (*)()>(brickband_midasm[0])(); }
 void LRBLowFpsHook(PPCRegister& a0) { reinterpret_cast<void (*)(PPCRegister&)>(brickband_midasm[1])(a0); }
 void LRBControllerPadHook(PPCRegister& a0) { reinterpret_cast<void (*)(PPCRegister&)>(brickband_midasm[2])(a0); }
 void LRBJoypadWhammyHook(PPCRegister& a0, PPCRegister& a1) { reinterpret_cast<void (*)(PPCRegister&, PPCRegister&)>(brickband_midasm[3])(a0, a1); }
+void LRBJoypadStrumHook(PPCRegister& a0) { reinterpret_cast<void (*)(PPCRegister&)>(brickband_midasm[4])(a0); }
 
 #pragma comment(linker, "/export:brickband_host,DATA")
 #pragma comment(linker, "/export:?PPCImageConfig@@3UPPCImageInfo@rex@@B,DATA")
