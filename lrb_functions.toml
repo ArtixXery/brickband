@@ -12,3 +12,9 @@
 [[midasm_hook]]
 address = 0x8249BB50   # mflr r12 (entry of sub_8249BB50: a check of a wait for the GPU, its condition still false)
 name = "LRBGpuWaitHook"
+
+# The looks' film frame rate (src/screen_fx.cpp, docs/frame-rate.md), read as 0 with lrb_fx_low_fps = false.
+[[midasm_hook]]
+address = 0x823698B0   # lis r11,-32255 (sub_82369830, after lfs f0,336(r11): the look's emulate_fps)
+name = "LRBLowFpsHook"
+registers = ["f0"]

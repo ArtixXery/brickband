@@ -74,6 +74,7 @@ set(LRB_SOURCES
     src/gpu_wait.cpp
     src/main.cpp
     src/options.cpp
+    src/screen_fx.cpp
     src/song_key.cpp
     src/startup.cpp
 )
