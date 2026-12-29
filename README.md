@@ -2,7 +2,8 @@
 
 A native Windows recompilation of **LRB**, a 2009 Xbox 360 music game, on the
 [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk). **Status: playable.** Whole songs in quickplay and the story's first
-song have been played without problems, on the Xenos path at the console's 1280x720. Most of the game is still untested.
+song have been played without problems, and it draws at the
+screen's own resolution, up to 240 FPS ([docs/native-x-renderer.md](docs/native-x-renderer.md)). Most of the game is still untested.
 
 **Brick Band** is this project and its launcher; **LRB** is the code name used here for the original game (title ID
 `575207F0`) and in the code (`LRBRecomp.exe`, `lrb_*`).
@@ -12,7 +13,7 @@ endorsed by the game's publishers or developers.
 
 ## Building
 
-Needs Git, CMake 3.25+, Ninja, LLVM/Clang, the Visual C++ build tools with the Windows SDK, and Python 3.
+Needs Git, CMake 3.25+, Ninja, LLVM/Clang, the Visual C++ build tools with ATL and the Windows SDK, and Python 3.
 
 1. `git submodule update --init --recursive`, then `python scripts/fix_symlinks.py` (Windows without Developer Mode).
 2. Put your disc's files in `assets/` ([how](assets/README.md)).
@@ -28,7 +29,7 @@ Needs Git, CMake 3.25+, Ninja, LLVM/Clang, the Visual C++ build tools with the W
 | `lrb_manifest.toml`, `lrb_functions*.toml` | The code generator's input and corrections |
 | `reference/rb2/` | RB2Recomp's patches, launcher profile and notes: not built, ported from here one by one |
 | `launcher/`, `recomp_launcher/` | The launcher: this game's profile, and its code ([docs/launcher.md](docs/launcher.md)) |
-| `native_x_renderer/` | Submodule, not built yet |
+| `native_x_renderer/` | The Vulkan renderer (a submodule) |
 
 ## Credit
 

@@ -1,0 +1,33 @@
+# NativeXRenderer
+
+**Status: draws the title, the menus and a whole song's scene right (2026-12-28); to be played through.** It draws the
+game's Direct3D calls natively with Vulkan, at the window's own resolution, instead of emulating the console's GPU.
+
+| A song, 2560x1440, SMAA, ambient occlusion high, Radeon RX 7700 XT | |
+|---|---|
+| Frame rate (`--lrb_frame_rate=240`) | 239 FPS, 1 % low 188 |
+| Frame interval | 4.18 ms average, 5.59 ms at most |
+| The process | 1.12 cores |
+| Draws | 472 of 472, none failed |
+
+**The map** (`src/native_x_renderer_lrb.cpp`). The game has the XDK 2.0.8276's Direct3D library, The Beatles: Rock Band's.
+Its map was carried over: inside each object of the library every function keeps its distance to the others
+(`python scripts/map_d3d.py`), and 26 of the entry points share one displacement, `0x1CAA88`. `FlushCpuRange`
+(`sub_824AE548`) was found from the common unlock, which calls it.
+
+**Checked.** The library's observer, on a frame of the lobby on the Xenos path: 155 of 155 draw calls match the rebuilt
+state, with no render state, constant, texture or shader difference.
+
+**Antialiasing and ambient occlusion.** The scene renderer resolves the 3D scene's depth at `0x823AB1F4` and its color at
+`0x823AB224`, before the post-processing. SMAA, FXAA and the occlusion are applied there; the highway, the HUD and the menus
+are drawn after it.
+
+**Version.** The submodule is at `650be87`, the last ones under the MIT license; later ones are GPL 3.0. Building it needs
+the Build Tools' ATL component (`Microsoft.VisualStudio.Component.VC.ATL`).
+
+**Not done.** Ultrawide, DLSS and FSR 3.1 (they need the game's views marked), a list of shaders compiled before playing
+(the first time an effect shows, it may come a moment late), and the fence stamps of `reference/rb2/docs/fence-stamps.md`.
+
+**Turning it off.** The launcher's renderer row, or `--native_x_renderer=false`.
+
+**Testing.** `scripts/game_shots.ps1` runs the game with buttons pressed by the clock (`--lrb_test_input`) and takes pictures.

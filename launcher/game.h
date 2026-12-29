@@ -81,13 +81,13 @@ inline constexpr const char* kReleasesPage = "";
 
 // --- The game's own options (a cvar each; empty: the game has no such option, and the launcher no row) ---
 
-// NativeXRenderer draws this game (src/native_x_renderer_rb2.cpp): the Graphics page's renderer cards, its
+// NativeXRenderer draws this game (src/native_x_renderer_lrb.cpp): the Graphics page's renderer cards, its
 // internal resolution, antialiasing and image format. False: the game is drawn by Xenos only, and the launcher says
 // nothing of NativeXRenderer.
 inline constexpr bool kHasNativeXRenderer = GAME_HAS_NATIVE_X_RENDERER;
 // The renderer chosen until the player picks one (an options file without native_x_renderer): NativeXRenderer, since
 // Gustavo's play test went through it (Rock Band 2).
-inline constexpr bool kNativeXRendererDefault = false;
+inline constexpr bool kNativeXRendererDefault = true;
 // The upscaling row's AMD FSR 3.1 and NVIDIA DLSS (NativeXRenderer's D47-D49, D116: the main 3D view rebuilt from
 // several frames; RecompLauncher 3.6, 3.9): only for a game whose hooks mark its views (native_x_renderer::BeginView
 // and EndViewGeometry, as POTCAWE's). Without them DLSS never runs; false: FSR 1 and NIS only.
@@ -101,10 +101,10 @@ inline constexpr bool kHasDlaa = false;
 inline constexpr bool kShadowQuality = kHasNativeXRenderer && false;
 
 // Settings > Graphics' Ambient occlusion row (RecompLauncher 3.31; NativeXRenderer's native_x_renderer_ao, found from the
-// game's 3D view at its upscale point, src/native_x_renderer_rb2.cpp): XeGTAO on the venue, the band and the crowd (the
+// game's 3D view at its upscale point, src/native_x_renderer_lrb.cpp): XeGTAO on the venue, the band and the crowd (the
 // game has none of its own), its radius from the profile (18 inches); the note highway and the HUD, drawn after that
 // point, are left as they are. Computed at half resolution (src/startup.cpp). Off until the player turns it on.
-inline constexpr bool kAmbientOcclusion = false;
+inline constexpr bool kAmbientOcclusion = kHasNativeXRenderer;
 
 // The Graphics page's frame rate row: kFrameRateCvar's choices (game_types.h's FrameRate) and the value without the
 // key. Here src/framerate.cpp's lrb_frame_rate, the frame rate itself: 60 as on the console, above it the emulated

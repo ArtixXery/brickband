@@ -11,9 +11,12 @@
 #include <rex/system/kernel_state.h>
 #include <rex/system/xthread.h>
 
+#include <native_x_renderer/native_x_renderer.h>
+
 #include <fstream>
 #include <string>
 
+#include "native_x_renderer_lrb.h"
 #include "options.h"
 #include "project.h"
 #include "startup.h"
@@ -57,7 +60,8 @@ class LrbApp : public rex::ReXApp {
     lrb::EnsureDefaultConfig(exe_dir / GAME_CONFIG);
     if (!rex::ReXApp::SetupEnvironment()) return false;
     REXLOG_INFO("[startup] User data: {}", user_data_root().string());
-    if (!rex::cvar::Query<bool>("achievements_cache_only") &&
+    REXLOG_INFO("[startup] {}", native_x_renderer::Describe());
+    if (!rex::cvar::Query<bool>("achievements_cache_only") && !native_x_renderer::ToolModeRequested() &&
         !lrb::CheckGameFiles(game_data_root())) {
       return false;
     }
@@ -74,11 +78,21 @@ class LrbApp : public rex::ReXApp {
     REXLOG_INFO("[startup] Image {:08X}, {} bytes, written to {}", uint32_t(REX_IMAGE_BASE), uint32_t(REX_IMAGE_SIZE), path);
   }
 
+  // NativeXRenderer's tool modes (the shaders compiled before playing), run instead of the game.
+  bool OnToolMode() override {
+    if (!native_x_renderer::ToolModeRequested()) return false;
+    native_x_renderer::RunToolMode(lrb::NativeXRendererProfile(), game_data_root(), cache_root());
+    return true;
+  }
+
   // Window title (the SDK sets "<app name> <SDK build stamp>").
   void OnPostSetup() override {
     if (window()) {
       window()->SetTitle(GAME_TITLE);
     }
+    // Its hooks are pass-throughs until this.
+    native_x_renderer::Initialize(lrb::NativeXRendererProfile(), runtime() ? runtime()->graphics_system() : nullptr, window(),
+                                  runtime() ? runtime()->cache_root() : std::filesystem::path());
   }
 
   // On exit, log whether the game asked to launch another executable.

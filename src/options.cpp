@@ -138,6 +138,8 @@ void LoadLauncherOptions(const std::filesystem::path& options_path,
     if (frame_rate > 60) {
       rex::cvar::SetFlagByName("video_mode_refresh_rate", std::to_string(rate));
       REXLOG_INFO("[options] " GAME_FRAME_RATE_CVAR " {}: the emulated vertical blank at {:.2f} Hz", frame_rate, rate);
+      // The ambient occlusion's noise changes every frame above 60: the eye averages its grain away there.
+      rex::cvar::SetFlagByName("native_x_renderer_ao_noise_moves", "true");
     }
   }
 

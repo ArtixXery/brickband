@@ -7,6 +7,6 @@ mkdir -p out
 [ -f out/build/win-amd64-release/build.ninja ] || cmake --preset win-amd64-release || exit 1
 cmake --build --preset win-amd64-release "$@" > out/build.log 2>&1
 result=$?
-grep -nE -A4 'error:|FAILED|ninja: error|undefined symbol' out/build.log | cut -c1-400 | head -40
+grep -nE -A4 ' error: |^FAILED: |ninja: error|undefined symbol' out/build.log | cut -c1-400 | head -40
 echo "build exit $result (out/build.log)"
 exit $result

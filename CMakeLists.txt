@@ -1,5 +1,5 @@
 # LRBRecomp - static recompilation of LRB (Xbox 360), built on the ReXGlue SDK, drawn by the SDK's Xenos
-# emulation; NativeXRenderer (a submodule) is not built yet.
+# emulation; or by NativeXRenderer (native_x_renderer/, a submodule).
 #
 # The SDK is the thirdparty/rexglue-sdk git submodule: ElGuslml/rexglue-sdk, branch recomp, the official
 # nightly of 2026-10-02 (v0.10.0 and 24 later commits) with the changes these projects and NativeXRenderer
@@ -69,13 +69,16 @@ endif()
 
 # Sources. The patches of Rock Band 2 (reference/rb2/src/) come here one by one, with this game's addresses.
 set(LRB_SOURCES
+    src/ark.cpp
     src/audio_barrier.cpp
     src/gpu_wait.cpp
     src/main.cpp
+    src/native_x_renderer_lrb.cpp
     src/options.cpp
     src/screen_fx.cpp
     src/song_key.cpp
     src/startup.cpp
+    src/test_input.cpp
 )
 
 if(WIN32)
@@ -86,6 +89,12 @@ endif()
 
 rexglue_setup_target(lrb GPU_PLUGINS xenos)
 add_dependencies(lrb lrb_sources_marker)
+
+# NativeXRenderer: the native renderer (src/native_x_renderer_lrb.cpp: hooks and profile), and NVIDIA's runtime beside the
+# executable.
+add_subdirectory(native_x_renderer)
+target_link_libraries(lrb PRIVATE native_x_renderer)
+native_x_renderer_copy_runtime(lrb)
 
 # The target and the app keep the short name "lrb" (lrb.toml, logs\lrb_NNN.log); only the
 # executable gets a descriptive name.

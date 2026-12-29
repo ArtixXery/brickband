@@ -13,7 +13,7 @@ Its code is in `recomp_launcher/`: RecompLauncher by Gustavo Garcia as RB2Recomp
 | `launcher/palette.h`, `launcher/art/`, `res/icon.ico` | The look; `launcher/art/make_art.py` draws the art, the emblem and the icon, with no game assets |
 | `src/options.cpp`, `src/startup.cpp` | The game reads `lrb_options.toml` and the profile |
 
-Left out until their patches are ported: NativeXRenderer's rows, ultrawide, the microphone, the note highway's and the
+Left out until their patches are ported: ultrawide, the microphone, the note highway's and the
 gameplay's mods, Guitar Hero III's controller layout. The DLC page is shown and not tried yet. No updates are looked for
 (`kReleasesApi` is empty).
 
