@@ -1,4 +1,4 @@
-﻿# Pictures of the first run, from a game's folder to its installation: out/install_*.png. The keys go to its window only.
+﻿# Pictures of the first run, from a game's folder to its installation: out/install_*.png. The keys go to its window only, brought to the front once.
 param([string]$Program, [string]$Game, [string]$Folder, [int]$Limit = 150, [switch]$Cancel)
 $root = Resolve-Path "$PSScriptRoot\.."; $d = $Program; $env:LRB_PROFILES_DIR = "$root\out\install_profiles"
 Add-Type -AssemblyName System.Drawing
@@ -23,6 +23,7 @@ function Key($vk) { $c = [int64][Shots]::MapVirtualKey($vk, 0); if ($vk -ge 0x25
 function Shot($n) { if ($p.HasExited) { Write-Host "closed before $n"; exit 1 }; Start-Sleep -Milliseconds 450; $r = New-Object Shots+Rect; [void][Shots]::GetWindowRect($h, [ref]$r)
   $b = New-Object Drawing.Bitmap ($r.R - $r.L), ($r.B - $r.T); $g = [Drawing.Graphics]::FromImage($b); $dc = $g.GetHdc()
   [void][Shots]::PrintWindow($h, $dc, 2); $g.ReleaseHdc($dc); $b.Save("$root\out\install_$n.png"); $g.Dispose(); $b.Dispose() }
+[Shots]::keybd_event(0x12, 0, 0, $z); [void][Shots]::SetForegroundWindow($h); [Shots]::keybd_event(0x12, 0, 2, $z); Start-Sleep -Milliseconds 500  # it takes no keys behind another window
 Shot '1_welcome'; Key 0x0D; Shot '2_game'; Key 0x0D; Shot '3_location'
 # The switch above the buttons, off: a test leaves no shortcuts.
 Key 0x26; Key 0x0D; Shot '3b_no_shortcuts'; Key 0x28; Key 0x0D
