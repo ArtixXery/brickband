@@ -1,6 +1,6 @@
-// lrb - LEGO Rock Band Launcher options.
+// lrb - Brick Band Launcher options.
 //
-// The launcher is a separate executable ("LEGO Rock Band Launcher.exe", launcher/) that writes
+// The launcher is a separate executable ("Brick Band Launcher.exe", launcher/) that writes
 // lrb_options.toml next to LRBRecomp.exe. The game executable only loads it, after lrb.toml and before the
 // window and the GPU are created (which is when those options are read), and starts right away without showing
 // anything, so it can be launched from Steam Big Picture without a mouse.

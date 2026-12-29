@@ -1,0 +1,19 @@
+# Third-party notices
+
+Files in this repository from other projects:
+
+- **TeX Gyre Adventor Bold** (`fonts/texgyreadventor-bold.otf`, embedded in the launcher's executable: the titles):
+  https://www.gust.org.pl/projects/e-foundry/tex-gyre, Copyright 2007-2018 B. Jackowski and J.M. Nowacki (on behalf of TeX
+  users groups), GUST Font License (`fonts/GUST-FONT-LICENSE.txt`), unmodified.
+- **Source Sans 3** (`fonts/SourceSans3-*.ttf`, embedded likewise: the text): https://github.com/adobe-fonts/source-sans,
+  Copyright 2010-2020 Adobe, with Reserved Font Name 'Source', SIL Open Font License 1.1 (`fonts/OFL-SourceSans3.txt`).
+  Adobe's own TTF files of release 3.052R (weights 400, 500, 600, 700), unmodified (`SourceSans3-Semibold.ttf` saved
+  as `SourceSans3-SemiBold.ttf`).
+- **nanosvg** (`thirdparty/nanosvg/`): https://github.com/memononen/nanosvg, Copyright (c) 2013-14 Mikko Mononen,
+  zlib license (`thirdparty/nanosvg/LICENSE.txt`). It draws the launcher's icons and art.
+- **stb_image_write** (`thirdparty/stb/stb_image_write.h`, v1.16): https://github.com/nothings/stb, Copyright (c) 2017
+  Sean Barrett, MIT license or public domain (the file's end). Only its deflate compressor is used: the archives of
+  characters imported from other games (`character_import.cpp`).
+
+The launcher is also built with SDL 3 (zlib), Dear ImGui (MIT), toml++ (MIT) and stb (MIT or public domain), taken
+from the ReXGlue SDK's tree; their notices are the SDK's.

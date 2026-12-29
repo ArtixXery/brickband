@@ -1,6 +1,5 @@
-# LRBRecomp - static recompilation of LEGO Rock Band (Xbox 360), built on the ReXGlue SDK, drawn by the SDK's Xenos
-# emulation; NativeXRenderer and the launcher (submodules) are not
-# built yet.
+# LRBRecomp - static recompilation of LRB (Xbox 360), built on the ReXGlue SDK, drawn by the SDK's Xenos
+# emulation; NativeXRenderer (a submodule) is not built yet.
 #
 # The SDK is the thirdparty/rexglue-sdk git submodule: ElGuslml/rexglue-sdk, branch recomp, the official
 # nightly of 2026-10-02 (v0.10.0 and 24 later commits) with the changes these projects and NativeXRenderer
@@ -101,12 +100,30 @@ target_include_directories(lrb PRIVATE "${REXSDK_DIR}/thirdparty/imgui")
 target_compile_definitions(lrb PRIVATE
     LRB_DEFAULT_GAME_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/assets")
 
+# Brick Band Launcher: the options, the first run from the player's ISO, the achievements and the profiles, in a
+# separate executable; "Play" starts the game, and the launcher comes back when it closes. It writes lrb_options.toml
+# next to LRBRecomp.exe. Its code is recomp_launcher/ (from RecompLauncher); this game's names, files and options
+# are launcher/game.h and launcher/game.cpp, its colors launcher/palette.h, its art launcher/art/.
+if(WIN32)
+    include("${CMAKE_CURRENT_SOURCE_DIR}/recomp_launcher/RecompLauncher.cmake")
+    recomp_launcher_add(lrb_launcher
+        OUTPUT_NAME "Brick Band Launcher"
+        GAME_DIR "${CMAKE_CURRENT_SOURCE_DIR}/launcher"
+        RC "${CMAKE_CURRENT_SOURCE_DIR}/res/launcher.rc"
+        SDK_DIR "${REXSDK_DIR}"
+        INCLUDE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/src" "${CMAKE_CURRENT_SOURCE_DIR}/res"
+        DEFAULT_GAME_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/assets")
+    # The game reads which of the launchers' profiles it runs with (src/startup.cpp, ConfigureProfile).
+    recomp_launcher_add_profiles(lrb SDK_DIR "${REXSDK_DIR}")
+endif()
+
 # Windows resources: file properties (res/version.h) and the icon, res/icon.ico, when it exists. The
 # executable's first icon is also the one SDL and the launcher use for their windows.
 if(WIN32)
     target_sources(lrb PRIVATE res/game.rc)
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/res/icon.ico")
         target_compile_definitions(lrb PRIVATE RECOMP_HAS_ICON)
+        target_compile_definitions(lrb_launcher PRIVATE RECOMP_HAS_ICON)
         set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
             "${CMAKE_CURRENT_SOURCE_DIR}/res/icon.ico")
     endif()

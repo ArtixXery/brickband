@@ -13,6 +13,7 @@
 #include <cstdint>
 #include <fstream>
 #include <iterator>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -25,6 +26,7 @@
 #endif
 
 #include "project.h"
+#include "profile_store.h"
 
 REXCVAR_DEFINE_STRING(lrb_dump_image, "", "LRB", "Write the unpacked executable to this file at startup (scripts/find_gaps.py)");
 
@@ -56,7 +58,7 @@ constexpr uint32_t kGameExecutableCrc32 = 0x690A0CF1;
 // the setting does and what the other value gives back.
 constexpr const char kDefaultConfig[] =
     R"(# LRBRecomp.exe runtime configuration, loaded at startup. The game recreates this file with these
-# defaults if it is missing, and adds the settings an existing file lacks. LEGO Rock Band Launcher saves its choices to
+# defaults if it is missing, and adds the settings an existing file lacks. Brick Band Launcher saves its choices to
 # lrb_options.toml, which is loaded after this file; command line options (--name=value) win over both.
 log_level = "info"
 # Do not wait at the end of the frame for new D3D12 pipelines (a stutter the first time an effect
@@ -81,14 +83,14 @@ render_target_draw_clears = false
 # the original Xenia behavior (true is a hack for one game).
 clear_memory_page_state = false
 # Anisotropic filtering for textures with mipmaps, sharper at oblique angles: 5 = 16x, 4 = 8x,
-# 3 = 4x (the SDK default), 2 = 2x, 0 = off, -1 = only what the game asks. LEGO Rock Band Launcher's
+# 3 = 4x (the SDK default), 2 = 2x, 0 = off, -1 = only what the game asks. Brick Band Launcher's
 # "Anisotropic filtering" row sets it.
 anisotropic_override = 5
 # Audio frames queued for the sound device (5.3 ms each): 4 is the least the SDK allows for the shared output, 21 ms
 # less between the game's sound and the speakers than the SDK's 8 (measured on 2026-11-27 in a song: 90.9 -> 70.0 ms
 # from the game's frame to Windows' mix, a Focusrite Scarlett; local_docs/20, docs/audio-latency.md). 8 = the SDK's.
 audio_maxqframes = 4
-# LEGO Rock Band Launcher's "Low latency audio" (audio_wasapi_exclusive, off by default) takes the output device in
+# Brick Band Launcher's "Low latency audio" (audio_wasapi_exclusive, off by default) takes the output device in
 # exclusive mode, past Windows' audio engine: 10 ms kept in the device's buffer and 2 of the game's frames queued, about
 # 21 ms from the game's frame to the driver playing it (no gap in a song). Without it these do nothing.
 audio_wasapi_exclusive_buffer_ms = 10
@@ -99,7 +101,7 @@ audio_wasapi_exclusive_queue = 2
 # in a song, 60 FPS kept. "none" = off (the SDK default).
 readback_resolve = "full"
 # Report a controller (and the keyboard's emulated one) as a guitar: the game gives a plain gamepad
-# the vocals, which need a microphone (usb_microphone_1, LEGO Rock Band Launcher's Microphone). A real
+# the vocals, which need a microphone (usb_microphone_1, Brick Band Launcher's Microphone). A real
 # guitar or drum kit keeps its own kind; the launcher's Instrument row sets a controller to sing or
 # drum (gamepad_device_subtypes). 8 = drum kit, 0 = the SDK default (a gamepad).
 gamepad_subtype = 6
@@ -126,7 +128,7 @@ signin_ui_cancel = true
 # The other controllers are the profile's guests, as on the console (Name (1)): signed in, with no
 # saves or settings of their own.
 signin_guests = true
-# The keyboard as a guitar (with mnk_mode; LEGO Rock Band Launcher's Keyboard page changes them): the
+# The keyboard as a guitar (with mnk_mode; Brick Band Launcher's Keyboard page changes them): the
 # frets on D, F, J, K and L (green, red, yellow, blue, orange: A, B, Y, X, LB), strumming on the up and
 # down arrows (the D-pad), Overdrive on Space or Backspace (Back), Start on Enter or X, the whammy bar
 # on the right arrow (the right stick). The sticks' other keys are off: W A S D, F and K would move them
@@ -238,6 +240,19 @@ void ConfigureUserData(std::filesystem::path& user_data_root, std::filesystem::p
   }
 }
 
+void ConfigureProfile(const std::filesystem::path& user_data_root) {
+  if (!REXCVAR_GET(profile_root).empty()) {
+    return;  // chosen on the command line
+  }
+  if (std::optional<launcher::profiles::GameProfile> profile = launcher::profiles::ForGame(user_data_root)) {
+    std::u8string folder = profile->folder.u8string();
+    REXCVAR_SET(profile_root, std::string(folder.begin(), folder.end()));
+    if (REXCVAR_GET(profile_name).empty()) {
+      REXCVAR_SET(profile_name, profile->name);
+    }
+  }
+}
+
 // Creates lrb.toml with the defaults, or appends to an existing one the settings (with their
 // comments) it does not mention, so that a setting added in a newer build takes effect without
 // deleting the user's file. A setting the file has, with any value, is left alone.
@@ -309,7 +324,7 @@ bool CheckGameFiles(const std::filesystem::path& game_root) {
     REXLOG_ERROR("[startup] Game files not found: {} does not exist", exe.string());
 #ifdef _WIN32
     ShowMessage(L"Game files not found.\n\n"
-                L"Copy the files of your " GAME_TITLE " (Xbox 360) disc into:\n" +
+                L"Copy the files of your " GAME_ORIGINAL " (Xbox 360) disc into:\n" +
                     game_root.wstring() + L"\n\nso that this file exists:\n" + exe.wstring(),
                 MB_OK | MB_ICONERROR);
 #endif

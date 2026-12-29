@@ -1,6 +1,6 @@
 # Game files
 
-Put the files of your own copy of **LEGO Rock Band (Xbox 360)** here, so that this file exists:
+Put the files of your own copy of **LRB (Xbox 360)** here, so that this file exists:
 
 ```
 assets/default.xex

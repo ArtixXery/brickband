@@ -45,10 +45,11 @@ class LrbApp : public rex::ReXApp {
       paths.game_data_root = lrb::DefaultGameRoot();
     }
     lrb::ConfigureUserData(paths.user_data_root, paths.cache_root);
+    lrb::ConfigureProfile(paths.user_data_root);
   }
 
   // lrb.toml with the built-in defaults if it is missing, then (after the SDK loads it) the game files check
-  // and LEGO Rock Band Launcher's options (separate executable, launcher/): lrb_options.toml, before the window and the GPU
+  // and Brick Band Launcher's options (separate executable, launcher/): lrb_options.toml, before the window and the GPU
   // are created. The game shows no window of its own. No game files check when the launcher asks for the
   // achievements' list (--achievements_cache_only: no window, a question would wait unseen).
   bool SetupEnvironment() override {

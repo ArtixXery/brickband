@@ -16,7 +16,7 @@ BEGIN
   BEGIN
     BLOCK "040904B0"
     BEGIN
-      VALUE "FileDescription", "LEGO Rock Band - LRBRecomp"
+      VALUE "FileDescription", "Brick Band (LRBRecomp)"
       VALUE "FileVersion", RECOMP_VERSION_STR
       VALUE "ProductName", "LRBRecomp"
       VALUE "ProductVersion", RECOMP_VERSION_STR

@@ -14,16 +14,16 @@ and NGX (NVIDIA RTX SDKs License; `nvngx_dlss.dll` is shipped only when the game
 
 NVIDIA and DLSS are trademarks or registered trademarks of NVIDIA Corporation in the U.S. and other countries.
 
-## Rock Band 2 Launcher
+## Brick Band Launcher
 
-The launcher (the RecompLauncher submodule, `recomp_launcher/`, and this game's `launcher/`) uses SDL 3, Dear ImGui,
+The launcher (`recomp_launcher/`, from RecompLauncher, and this game's `launcher/`) uses SDL 3, Dear ImGui,
 toml++ and stb_image's zlib decoder from the SDK (below), and JSON for Modern C++ from the SDK's inja
 (https://github.com/nlohmann/json, Copyright 2013-2023 Niels Lohmann, MIT;
 `thirdparty/rexglue-sdk/thirdparty/inja/third_party/include/nlohmann/LICENSE.MIT`) to read GitHub's answer about
 updates. It also contains:
-- **Oswald** (`recomp_launcher/fonts/Oswald-*.ttf`, embedded in `Rock Band 2 Launcher.exe`: the titles):
-  https://github.com/googlefonts/OswaldFont, Copyright 2016 The Oswald Project Authors, SIL Open Font License 1.1
-  (`recomp_launcher/fonts/OFL-Oswald.txt`). Static instances (weights 500, 600, 700) of Google Fonts' variable font.
+- **TeX Gyre Adventor Bold** (`recomp_launcher/fonts/texgyreadventor-bold.otf`, embedded in the launcher's executable: the titles):
+  https://www.gust.org.pl/projects/e-foundry/tex-gyre, Copyright 2007-2018 B. Jackowski and J.M. Nowacki (on behalf of TeX
+  users groups), GUST Font License (`recomp_launcher/fonts/GUST-FONT-LICENSE.txt`), unmodified.
 - **Source Sans 3** (`recomp_launcher/fonts/SourceSans3-*.ttf`, embedded likewise: the text):
   https://github.com/adobe-fonts/source-sans, Copyright 2010-2020 Adobe, with Reserved Font Name 'Source', SIL Open
   Font License 1.1 (`recomp_launcher/fonts/OFL-SourceSans3.txt`). Adobe's own TTF files of release 3.052R, unmodified.

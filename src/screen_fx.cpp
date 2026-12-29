@@ -17,6 +17,10 @@ REXCVAR_DEFINE_BOOL(lrb_fx_low_fps, false, "LRB",
                     "The looks' film frame rate, as on the console: the stage and the band drawn some 24 times a second. "
                     "Off: in every frame, as the note highway");
 
+REXCVAR_DEFINE_INT32(lrb_frame_rate, 60, "LRB",
+                     "Frame rate: 60 as on the console, or up to 240: the emulated vertical blank runs at that rate "
+                     "(video_mode_refresh_rate, set by src/options.cpp) and the game presents on every one");
+
 REXCVAR_DEFINE_BOOL(lrb_log_fps, false, "LRB",
                     "Log every 5 seconds the frames the game ran and the ones that drew the stage, a second");
 
