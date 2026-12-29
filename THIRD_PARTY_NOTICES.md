@@ -5,6 +5,13 @@ repository also contain the following software, each under its own license. Full
 `thirdparty/rexglue-sdk` submodule at the paths given below; binary releases ship them in a `licenses/`
 folder.
 
+## RB2Recomp and TBRBRecomp
+
+Parts of `src/`, `generated/rexglue.cmake`, `CMakeLists.txt`, `launcher/` and `res/`, and all of `reference/rb2/`, come from
+RB2Recomp and TBRBRecomp (https://github.com/ElGuslml), Copyright (c) 2026 Gustavo Garcia, MIT license
+(`licenses/RB2Recomp-TBRBRecomp-MIT.txt`). `recomp_launcher/` comes from RecompLauncher, under the same terms
+(`recomp_launcher/LICENSE`).
+
 ## NativeXRenderer
 
 The renderer, [NativeXRenderer](https://github.com/ElGuslml/NativeXRenderer) (`native_x_renderer/`, a

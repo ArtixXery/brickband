@@ -27,6 +27,7 @@
 
 #include "project.h"
 #include "profile_store.h"
+#include "song_key.h"
 
 REXCVAR_DEFINE_STRING(lrb_dump_image, "", "LRB", "Write the unpacked executable to this file at startup (scripts/find_gaps.py)");
 
@@ -332,6 +333,7 @@ bool CheckGameFiles(const std::filesystem::path& game_root) {
   }
   std::vector<char> data((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
   uint32_t crc = Crc32(data);
+  OpenSongKeys(data.data(), data.size());
   if (crc == kGameExecutableCrc32) {
     REXLOG_INFO("[startup] {}: CRC32 {:08X} (expected version)", exe.string(), crc);
     return true;

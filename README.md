@@ -32,5 +32,5 @@ Needs Git, CMake 3.25+, Ninja, LLVM/Clang, the Visual C++ build tools with the W
 
 ## Credit
 
-Based on [RB2Recomp](https://github.com/ElGuslml/RB2Recomp) by Gustavo Garcia (MIT, see [LICENSE](LICENSE)), whose
-history this repository keeps.
+Started from RB2Recomp by [@ElGuslml](https://github.com/ElGuslml) (MIT). Everyone whose work is here: [CREDITS.md](CREDITS.md).
+The license is MIT: [LICENSE](LICENSE).
