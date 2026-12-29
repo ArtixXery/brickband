@@ -36,6 +36,10 @@ endif()
 set(REXGLUE_USE_VULKAN ON CACHE BOOL "Enable the Vulkan graphics backend")
 
 add_subdirectory("${REXSDK_DIR}" rexglue-sdk)
+# The SDK's tools and runtime use narrow paths: UTF-8 ones, or a folder such as C:\\Users\\José would not open.
+if(WIN32)
+    target_sources(rexglue PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/res/utf8.manifest")
+endif()
 
 # The game's own code is not in this program: lrb_game.dll, built from the player's disc (gamekit/README.md). Both sides
 # of the bridge are written again whenever a hook changes.
@@ -74,6 +78,9 @@ endif()
 
 target_include_directories(lrb PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_link_libraries(lrb PRIVATE rex::runtime)
+if(WIN32)
+    target_sources(lrb PRIVATE res/utf8.manifest)
+endif()
 rexglue_configure_target(lrb GPU_PLUGINS xenos)
 
 # NativeXRenderer: the native renderer (src/native_x_renderer_lrb.cpp: hooks and profile), and NVIDIA's runtime beside the
@@ -123,6 +130,9 @@ if(WIN32)
         SDK_DIR "${REXSDK_DIR}"
         INCLUDE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/src" "${CMAKE_CURRENT_SOURCE_DIR}/res"
         DEFAULT_GAME_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/assets")
+    # Its first run builds the game's library (builder/).
+    target_sources(lrb_launcher PRIVATE builder/builder.cpp)
+    target_include_directories(lrb_launcher PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     # The game reads which of the launchers' profiles it runs with (src/startup.cpp, ConfigureProfile).
     recomp_launcher_add_profiles(lrb SDK_DIR "${REXSDK_DIR}")
 endif()
@@ -142,7 +152,10 @@ endif()
 # The kit beside the program: what turns the player's disc into lrb_game.dll (gamekit/README.md). The compiler is the one
 # this project is built with; brickband-build.exe runs it, as the launcher does.
 if(WIN32)
-    add_executable(brickband_build builder/main.cpp builder/builder.cpp)
+    add_executable(brickband_build builder/main.cpp builder/builder.cpp recomp_launcher/install.cpp recomp_launcher/iso.cpp)
+    target_include_directories(brickband_build PRIVATE launcher recomp_launcher src res "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_compile_definitions(brickband_build PRIVATE UNICODE _UNICODE NOMINMAX)
+    target_link_libraries(brickband_build PRIVATE shell32 ole32)
     set_target_properties(brickband_build PROPERTIES OUTPUT_NAME "brickband-build")
     target_link_options(brickband_build PRIVATE -municode)
     set(KIT "$<TARGET_FILE_DIR:lrb>/kit")

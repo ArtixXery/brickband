@@ -7,7 +7,7 @@ folder.
 
 ## RB2Recomp and TBRBRecomp
 
-Parts of `src/`, `generated/rexglue.cmake`, `CMakeLists.txt`, `launcher/` and `res/`, and all of `reference/rb2/`, come from
+Parts of `src/`, `CMakeLists.txt`, `launcher/` and `res/`, and all of `reference/rb2/`, come from
 RB2Recomp and TBRBRecomp (https://github.com/ElGuslml), Copyright (c) 2026 Gustavo Garcia, MIT license
 (`licenses/RB2Recomp-TBRBRecomp-MIT.txt`). `recomp_launcher/` comes from RecompLauncher, under the same terms
 (`recomp_launcher/LICENSE`).
@@ -87,3 +87,9 @@ FFmpeg and libmspack are statically linked into `rexruntime.dll`. As required by
 source code needed to rebuild that library is available: this repository and the ReXGlue SDK submodule at the
 pinned commit of its public `recomp` branch (https://github.com/ElGuslml/rexglue-sdk). You can modify those
 components and rebuild `rexruntime.dll` with the instructions in `README.md`.
+
+## In the release's `kit/` folder
+
+What compiles the game on the player's computer ([gamekit](gamekit/README.md)): Clang and LLD of the LLVM Project (Apache 2.0 with
+LLVM Exceptions, `kit/licenses/llvm.txt`), the ReXGlue SDK's `rexglue.exe` and headers (`kit/licenses/rexglue-sdk.txt`) and SIMDe
+(MIT, `kit/licenses/simde.txt`). The release also has Microsoft's Visual C++ runtime DLLs, redistributed under Visual Studio's license.

@@ -507,7 +507,7 @@ class App {
   Update update_;
 
   // The first run (page_install.cpp): the game's files extracted from the player's ISO.
-  enum class InstallStep { kWelcome, kChooseIso, kExtracting, kDone };
+  enum class InstallStep { kWelcome, kChooseIso, kLocation, kExtracting, kDone };
   struct DialogResult {
     std::mutex mutex;
     std::optional<std::string> path;  // UTF-8
@@ -519,6 +519,10 @@ class App {
   }
   void ChooseIso(const std::string& path);
   void BrowseIso();
+  void BrowseFolder();
+  void ChooseFolder(const std::string& path);
+  void StartInstall();
+  void OpenInstalled();
   void PollInstall();
   std::string Gigabytes(uint64_t bytes) const;
   std::filesystem::path exe_dir_;
@@ -530,6 +534,10 @@ class App {
   std::optional<IsoCheck> iso_;
   std::shared_ptr<DialogResult> dialog_ = std::make_shared<DialogResult>();
   Extraction extraction_;
+  std::filesystem::path install_folder_;  // where the game goes: exe_dir_, or another folder
+  bool install_shortcuts_ = true;
+  bool only_build_ = false;  // the game is installed and only its library is missing: an update of this program
+  Extraction::Stage rate_stage_ = Extraction::Stage::kProgram;
   std::string install_error_;  // not enough space, under the ISO card
   std::chrono::steady_clock::time_point rate_time_{};
   uint64_t rate_done_ = 0;

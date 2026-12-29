@@ -64,9 +64,13 @@ inline constexpr const char* kDiscExecutable = GAME_XEX;
 // The disc this build was recompiled from (src/startup.cpp checks the same CRC at the game's start).
 inline constexpr uint32_t kTitleId = 0x575207F0;
 inline constexpr uint32_t kExecutableCrc32 = 0x690A0CF1;
-inline constexpr const char* kRegion = "";
+inline constexpr const char* kRegion = "CRC 690A0CF1";  // region-free: only its version tells it
 // The game's files on that disc (64 files): the space the first run asks for before an ISO is chosen.
 inline constexpr uint64_t kInstalledBytes = 5609394155;
+// What is copied from a folder with the game's files (an ISO is taken whole), and what it cannot lack.
+inline constexpr const char* kDiscEntries[] = {GAME_XEX, "nxeart", "gen", "movies", "videos"};
+inline constexpr const char* kDiscRequired[] = {"gen/main_xbox.hdr", "gen/main_xbox_0.ark", "gen/main_xbox_1.ark",
+                                                "gen/main_xbox_2.ark"};
 // The game's frame: the Xenos path's scales and NativeXRenderer's internal resolutions are multiples of it.
 inline constexpr int kFrameWidth = GAME_FRAME_WIDTH;
 inline constexpr int kFrameHeight = GAME_FRAME_HEIGHT;

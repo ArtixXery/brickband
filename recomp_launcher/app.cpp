@@ -72,6 +72,15 @@ App::App(Settings settings, uint32_t language)
   // The first run: the game's files are not there yet, or --launcher_first_run asks for it (to install again, or
   // to see it in a development build, whose game falls back to the repository's files).
   installing_ = !GameInstalled(exe_dir_) || std::wstring(GetCommandLineW()).find(L"--launcher_first_run") != std::wstring::npos;
+  install_folder_ = DefaultInstallFolder(exe_dir_);
+  // For a test or a script: the first run's two answers.
+  if (std::string folder = CommandLineValue(L"--launcher_folder="); !folder.empty()) ChooseFolder(folder);
+  if (std::string game = CommandLineValue(L"--launcher_game="); installing_ && !game.empty()) ChooseIso(game);
+  if (!installing_ && !LibraryReady(exe_dir_)) {
+    only_build_ = installing_ = true;
+    install_folder_ = exe_dir_;
+    StartInstall();
+  }
   if (!installing_) {
     // The profiles first: the achievements' unlocks may be the profile's (page_profile.cpp).
     LoadProfiles();
@@ -728,6 +737,9 @@ bool App::OnEvent(const SDL_Event& event) {
       // An ISO dropped on the window, on the first run's ISO step.
       if (installing_ && install_step_ == InstallStep::kChooseIso && event.drop.data) {
         ChooseIso(event.drop.data);
+      }
+      if (installing_ && install_step_ == InstallStep::kLocation && event.drop.data) {
+        ChooseFolder(event.drop.data);
       }
       // A folder dropped on the DLC page: the DLC folder (kFolder), or searched for packages to install (kInstall).
       if (!installing_ && page_ == Page::kDlc && event.drop.data) {

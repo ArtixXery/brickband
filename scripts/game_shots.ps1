@@ -2,8 +2,8 @@
 # needs neither the keyboard nor the window in front:
 #   powershell -ExecutionPolicy Bypass -File scripts\game_shots.ps1 -Name vk -Press '13:start 4:start 4:a' -From 20 -Every 4 -Until 50 -GameArgs '--native_x_renderer=true'
 # Pictures: out\shots\<Name>_<seconds>.png
-param([string]$Name = 'game', [string]$Press = '', [int]$From = 8, [int]$Every = 4, [int]$Until = 20, [string]$GameArgs = '', [string]$Data = 'out/testdata', [string]$Size = '1280x720')
-$root = (Resolve-Path "$PSScriptRoot\..").Path; $d = "$root\out\build\win-amd64-release"
+param([string]$Name = 'game', [string]$Press = '', [int]$From = 8, [int]$Every = 4, [int]$Until = 20, [string]$GameArgs = '', [string]$Data = 'out/testdata', [string]$Size = '1280x720', [string]$Program = '')
+$root = (Resolve-Path "$PSScriptRoot\..").Path; $d = "$root\out\build\win-amd64-release"; if ($Program) { $d = $Program }
 New-Item -ItemType Directory -Force "$root\out\shots" | Out-Null
 Get-ChildItem "$root\out\shots" -Filter "${Name}_*.png" | Remove-Item
 Add-Type -AssemblyName System.Drawing

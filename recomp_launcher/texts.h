@@ -310,6 +310,27 @@ struct Texts {
   const char* review_settings;
   const char* iso_filter;  // the file dialog's filter
   const char* decimal_separator;  // in sizes (7,3 GB)
+  // The first run's location, compilation and their errors.
+  const char* step_location;
+  const char* location_title;
+  const char* location_text;
+  const char* location_label;
+  const char* location_browse;
+  const char* location_here;
+  const char* shortcuts;
+  const char* stage_program;
+  const char* stage_files;
+  const char* stage_build;
+  const char* building_title;
+  const char* building_text;
+  const char* update_title;
+  const char* update_text;
+  const char* copying_title;
+  const char* build_failed_title;
+  const char* incomplete_title;
+  const char* incomplete_text;  // %s: the game
+  const char* open_installed;
+  const char* installed_in;
 
   // Errors.
   const char* game_missing;  // %s: the game's executable, %s: the launcher

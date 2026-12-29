@@ -52,31 +52,19 @@ El ladrillo azul de arriba a la derecha cambia el idioma.
 
 ## Jugar por primera vez
 
-No hay descarga: el programa contiene el código traducido del juego, así que cada quien lo compila con su propio disco.
+**Necesitas** Windows 10 u 11 (64 bits), una gráfica con Vulkan, unos 7 GB libres y tu copia del juego para Xbox 360: su `.iso`,
+o su carpeta extraída con `default.xex`. No hay que instalar nada más.
 
-**Necesitas** Windows 10 u 11 (64 bits), una gráfica con Vulkan, unos 25 GB libres y:
-[Git](https://git-scm.com/), [CMake](https://cmake.org/) 3.25 o superior, [Ninja](https://ninja-build.org/),
-[LLVM/Clang](https://github.com/llvm/llvm-project/releases), Python 3, y las Build Tools 2022 de Visual Studio con
-*Desarrollo para el escritorio con C++* y *C++ ATL*.
-
-1. **Descarga el código**, en PowerShell:
-
-   ```powershell
-   git clone --recursive <dirección de este repositorio> BrickBand
-   cd BrickBand
-   python scripts/fix_symlinks.py
-   ```
-2. **Agrega tu juego.** Extrae la ISO de tu disco con [extract-xiso](https://github.com/XboxDev/extract-xiso/releases) en
-   `assets`, de modo que exista `assets/default.xex`. Compruébalo: `python scripts/xex_info.py assets/default.xex` debe decir
-   CRC32 `690A0CF1`; otras versiones del disco aún no funcionan.
-3. **Compila:**
-
-   ```powershell
-   cmake --preset win-amd64-release
-   cmake --build --preset win-amd64-release
-   ```
-4. **Abre** `out/build/win-amd64-release/Brick Band Launcher.exe`. Crea tu perfil, revisa los ajustes y pulsa **Jugar**.
+1. **Descarga** `BrickBand-v…-Windows-x64.zip` de Releases, extráelo y abre `Brick Band Launcher.exe`.
+2. **Elige tu juego**: el `.iso` o el `default.xex`. El launcher comprueba que sea el correcto (CRC32 `690A0CF1`; otras versiones
+   del disco aún no funcionan).
+3. **Elige dónde instalarlo** y pulsa **Instalar**. Copia los archivos y compila el juego para tu computadora: medio minuto en un
+   procesador de 20 hilos, unos minutos en uno modesto.
+4. **Ábrelo**, crea tu perfil, revisa los ajustes y pulsa **Jugar**. Ya puedes borrar el zip y su carpeta.
 5. **En el juego**, pulsa Start (Enter en el teclado), deja que cree su partida y calibra el audio cuando te lo ofrezca.
+
+La descarga no contiene nada del juego, ni archivos ni código: el código se traduce y se compila en tu computadora, desde tu disco
+([cómo](gamekit/README.md)).
 
 **Con mando:** en una canción los trastes son LT, LB, RB, RT y A, y al pulsar uno suena su nota: no hay que rasguear.
 **Con teclado:** actívalo en **Controles**; los trastes son D, F, J, K y L. Ambos se pueden cambiar ahí.
@@ -91,6 +79,22 @@ No hay descarga: el programa contiene el código traducido del juego, así que c
 | El pelo o la cámara se mueven muy rápido | Más de 60 FPS es experimental: vuelve a 60 |
 
 Los registros están en la carpeta `logs`, junto al programa.
+
+### Compilar el proyecto
+
+Solo para desarrollar. Necesitas unos 25 GB libres, [Git](https://git-scm.com/), [CMake](https://cmake.org/) 3.25 o superior,
+[Ninja](https://ninja-build.org/), [LLVM/Clang](https://github.com/llvm/llvm-project/releases), Python 3, y las Build Tools 2022 de
+Visual Studio con *Desarrollo para el escritorio con C++* y *C++ ATL*. Con tu juego extraído en `assets` (`assets/default.xex`):
+
+```powershell
+git clone --recursive <dirección de este repositorio> BrickBand
+cd BrickBand
+python scripts/fix_symlinks.py
+cmake --preset win-amd64-release
+cmake --build --preset win-amd64-release
+```
+
+El launcher queda en `out/build/win-amd64-release/`; `python scripts/package.py` hace el zip de la versión.
 
 ## Lo que aún no está
 
