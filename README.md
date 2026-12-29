@@ -1,8 +1,8 @@
 # LRBRecomp
 
 Static recompilation of **LEGO Rock Band** (Xbox 360, 2009) to native Windows, on the
-[ReXGlue SDK](https://github.com/rexglue/rexglue-sdk). **Status: playable.** It boots, reaches the menus, and a
-whole song has been played on the Xenos path; most of the game is still untested.
+[ReXGlue SDK](https://github.com/rexglue/rexglue-sdk). **Status: playable.** Whole songs in quickplay and the story's first
+song have been played without problems, on the Xenos path at the console's 1280x720. Most of the game is still untested.
 
 You need your own copy of the game. This project does not include any of the game's files. It is not affiliated with or
 endorsed by the game's publishers or developers.
