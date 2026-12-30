@@ -78,6 +78,7 @@ void PressScripted(PPCContext& ctx, uint8_t* base, uint32_t user, uint32_t state
   for (size_t i = 0; i < Script().size(); ++i) {
     const Press& press = Script()[i];
     if (now < press.at || now >= press.at + kHeld) continue;
+    if (press.name == "crash") *reinterpret_cast<volatile int*>(16) = 1;  // the crash report's own test
     if (logged <= i) {
       logged = i + 1;
       REXLOG_INFO("[test input] {:.1f} s: {}", now, press.name);

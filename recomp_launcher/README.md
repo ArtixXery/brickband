@@ -2,7 +2,7 @@
 
 Taken on 2026-12-28 from [RecompLauncher](https://github.com/ElGuslml/RecompLauncher) by Gustavo Garcia, commit
 `5ee8f7a`, under its MIT license ([LICENSE](LICENSE)), and changed here since: the home page's menu, the bricks (tabs, buttons,
-switches, progress bars), the titles' font, the emblem, no donation button, and a profile store of its own
+switches, progress bars), the titles' font, the emblem, a quiet link to support the author in place of the donation button, and a profile store of its own
 (`%APPDATA%\LRBRecomp`). Comments that name a "launcher 3.x" version speak of the original. What follows is its own README.
 
 ---

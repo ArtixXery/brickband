@@ -8,43 +8,360 @@
       "id": "game",
       "label": "Your copy of the game for Xbox 360: its disc image (.iso), or its folder with default.xex.",
       "help": "Its files are copied once (about 5.6 GB) and its code is compiled for this computer. You can delete your copy afterwards.",
-      "formats": [{ "type": "file", "extensions": ["iso"] }, { "type": "folder" }],
-      "check": { "ids": ["575207F0"] }
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "iso"
+          ]
+        },
+        {
+          "type": "folder"
+        }
+      ],
+      "check": {
+        "ids": [
+          "575207F0"
+        ]
+      }
     }
   ],
   "prepare": {
-    "program": ["brickband-build.exe"],
-    "args": ["--prepare", "--game={input:game}"],
+    "program": [
+      "brickband-build.exe"
+    ],
+    "args": [
+      "--prepare",
+      "--game={input:game}"
+    ],
     "label": "The game compiled from your copy",
-    "done": ["{install}/assets/default.xex", "{install}/lrb_game.dll", "{install}/lrb_game.txt"],
+    "done": [
+      "{install}/assets/default.xex",
+      "{install}/lrb_game.dll",
+      "{install}/lrb_game.txt"
+    ],
     "keeps_copy": true
   },
-  "start": { "program": ["LRBRecomp.exe"], "env": { "LRB_PROFILES_DIR": "{data}/profile_store" } },
-  "config": [{ "id": "main", "format": "toml", "file": [{ "path": "{install}/lrb_options.toml" }] }],
-  "saves": ["{install}/userdata", "{data}/profile_store"],
-  "folders": {
-    "game": [{ "path": "{install}/assets" }],
-    "logs": [{ "path": "{install}/logs" }],
-    "userdata": [{ "path": "{install}/userdata" }]
+  "start": {
+    "program": [
+      "Brick Band Launcher.exe"
+    ],
+    "env": {
+      "LRB_PROFILES_DIR": "{data}/profile_store"
+    },
+    "opens": "launcher"
   },
-  "actions": [{ "id": "logs", "label": "Open Logs", "help": "The game's logs and the compilation's, for a bug report.", "open": "logs" }],
-  "groups": [{ "id": "Graphics" }],
+  "config": [
+    {
+      "id": "main",
+      "format": "toml",
+      "file": [
+        {
+          "path": "{install}/lrb_options.toml"
+        }
+      ]
+    }
+  ],
+  "saves": [
+    "{install}/userdata",
+    "{data}/profile_store"
+  ],
+  "folders": {
+    "game": [
+      {
+        "path": "{install}/assets"
+      }
+    ],
+    "logs": [
+      {
+        "path": "{install}/logs"
+      }
+    ],
+    "userdata": [
+      {
+        "path": "{install}/userdata"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "id": "logs",
+      "label": "Open Logs",
+      "help": "The game's logs and the compilation's, for a bug report.",
+      "open": "logs"
+    }
+  ],
+  "groups": [
+    {
+      "id": "Graphics"
+    },
+    {
+      "id": "Game"
+    }
+  ],
   "settings": [
     {
-      "id": "frame_rate", "label": "Frame rate", "group": "Graphics",
+      "id": "window",
+      "label": "Window",
+      "group": "Graphics",
+      "help": "Fullscreen fills your screen and lets you switch apps quickly.",
+      "choices": [
+        {
+          "label": "Fullscreen",
+          "set": {
+            "fullscreen": "true"
+          }
+        },
+        {
+          "label": "Windowed",
+          "set": {
+            "fullscreen": "false"
+          }
+        }
+      ],
+      "defaults": {
+        "fullscreen": "true"
+      }
+    },
+    {
+      "id": "frame_rate",
+      "label": "Frame rate",
+      "group": "Graphics",
       "help": "60 is the console's. Above it the game runs smoother; songs and notes stay in time.",
       "choices": [
-        { "label": "60 FPS", "set": { "lrb_frame_rate": "60" } },
-        { "label": "120 FPS", "set": { "lrb_frame_rate": "120" } },
-        { "label": "144 FPS", "set": { "lrb_frame_rate": "144" } },
-        { "label": "165 FPS", "set": { "lrb_frame_rate": "165" } },
-        { "label": "240 FPS", "set": { "lrb_frame_rate": "240" } }
+        {
+          "label": "60 FPS",
+          "set": {
+            "lrb_frame_rate": "60"
+          }
+        },
+        {
+          "label": "120 FPS",
+          "set": {
+            "lrb_frame_rate": "120"
+          }
+        },
+        {
+          "label": "144 FPS",
+          "set": {
+            "lrb_frame_rate": "144"
+          }
+        },
+        {
+          "label": "165 FPS",
+          "set": {
+            "lrb_frame_rate": "165"
+          }
+        },
+        {
+          "label": "240 FPS",
+          "set": {
+            "lrb_frame_rate": "240"
+          }
+        }
       ],
-      "defaults": { "lrb_frame_rate": "60" }
+      "defaults": {
+        "lrb_frame_rate": "60"
+      }
+    },
+    {
+      "id": "vsync",
+      "label": "V-Sync",
+      "group": "Graphics",
+      "help": "On waits for your screen's refresh: no tearing.",
+      "choices": [
+        {
+          "label": "On",
+          "set": {
+            "native_x_renderer_present_mode": "\"vsync\""
+          }
+        },
+        {
+          "label": "Off",
+          "set": {
+            "native_x_renderer_present_mode": "\"immediate\""
+          }
+        }
+      ],
+      "defaults": {
+        "native_x_renderer_present_mode": "\"vsync\""
+      }
+    },
+    {
+      "id": "resolution",
+      "label": "Internal resolution",
+      "group": "Graphics",
+      "help": "What the game draws at. 720p is the console's own.",
+      "choices": [
+        {
+          "label": "Your screen's",
+          "set": {
+            "native_x_renderer_resolution_scale": "0"
+          }
+        },
+        {
+          "label": "720p",
+          "set": {
+            "native_x_renderer_resolution_scale": "1"
+          }
+        },
+        {
+          "label": "1080p",
+          "set": {
+            "native_x_renderer_resolution_scale": "1.5"
+          }
+        },
+        {
+          "label": "1440p",
+          "set": {
+            "native_x_renderer_resolution_scale": "2"
+          }
+        },
+        {
+          "label": "4K",
+          "set": {
+            "native_x_renderer_resolution_scale": "3"
+          }
+        }
+      ],
+      "defaults": {
+        "native_x_renderer_resolution_scale": "0"
+      }
+    },
+    {
+      "id": "antialiasing",
+      "label": "Antialiasing",
+      "group": "Graphics",
+      "help": "SMAA smooths edges on any card. FSR 3.1 works on any; DLAA and DLSS need an NVIDIA RTX card.",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "native_x_renderer_antialiasing": "\"off\""
+          }
+        },
+        {
+          "label": "FXAA",
+          "set": {
+            "native_x_renderer_antialiasing": "\"fxaa\""
+          }
+        },
+        {
+          "label": "SMAA",
+          "set": {
+            "native_x_renderer_antialiasing": "\"smaa\""
+          }
+        },
+        {
+          "label": "FSR 3.1 Quality",
+          "set": {
+            "native_x_renderer_antialiasing": "\"fsr_quality\""
+          }
+        },
+        {
+          "label": "FSR 3.1 Performance",
+          "set": {
+            "native_x_renderer_antialiasing": "\"fsr_performance\""
+          }
+        },
+        {
+          "label": "DLAA",
+          "set": {
+            "native_x_renderer_antialiasing": "\"dlaa\""
+          }
+        },
+        {
+          "label": "DLSS Quality",
+          "set": {
+            "native_x_renderer_antialiasing": "\"dlss_quality\""
+          }
+        },
+        {
+          "label": "DLSS Performance",
+          "set": {
+            "native_x_renderer_antialiasing": "\"dlss_performance\""
+          }
+        }
+      ],
+      "defaults": {
+        "native_x_renderer_antialiasing": "\"smaa\""
+      }
+    },
+    {
+      "id": "keyboard",
+      "label": "Keyboard",
+      "group": "Game",
+      "help": "Play with the keyboard: frets on D, F, J, K and L, Enter for Start. Change the keys in Brick Band Launcher.",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "mnk_mode": "false"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "mnk_mode": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "mnk_mode": "false"
+      }
+    },
+    {
+      "id": "language",
+      "label": "Language",
+      "group": "Game",
+      "help": "The game's language.",
+      "choices": [
+        {
+          "label": "English",
+          "set": {
+            "user_language": "1"
+          }
+        },
+        {
+          "label": "Deutsch",
+          "set": {
+            "user_language": "3"
+          }
+        },
+        {
+          "label": "Français",
+          "set": {
+            "user_language": "4"
+          }
+        },
+        {
+          "label": "Español",
+          "set": {
+            "user_language": "5"
+          }
+        },
+        {
+          "label": "Italiano",
+          "set": {
+            "user_language": "6"
+          }
+        }
+      ],
+      "defaults": {
+        "user_language": "1"
+      }
     }
   ],
   "system": {
-    "windows": { "version": "10", "graphics": { "vulkan": "1.3" } },
-    "minimum": { "os": "Windows 10 or 11, 64-bit", "gpu": "A graphics card with up-to-date drivers that support Vulkan 1.3" }
+    "windows": {
+      "version": "10",
+      "graphics": {
+        "vulkan": "1.3"
+      }
+    },
+    "minimum": {
+      "os": "Windows 10 or 11, 64-bit",
+      "gpu": "A graphics card with up-to-date drivers that support Vulkan 1.3"
+    }
   }
 }

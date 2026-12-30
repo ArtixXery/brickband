@@ -82,6 +82,8 @@ inline constexpr int kFrameHeight = GAME_FRAME_HEIGHT;
 // "https://api.github.com/repos/<user>/<repository>/releases?per_page=20" and its releases page.
 inline constexpr const char* kReleasesApi = "";
 inline constexpr const char* kReleasesPage = "";
+// The author's page for whoever wants to support the project: a quiet link on the home page. Empty: none.
+inline constexpr const char* kSupportPage = "https://ko-fi.com/artix04";
 
 // --- The game's own options (a cvar each; empty: the game has no such option, and the launcher no row) ---
 

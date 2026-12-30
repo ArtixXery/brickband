@@ -32,3 +32,19 @@ registers = ["r3", "f13"]
 address = 0x826F8308   # mr r4,r30 (sub_826F81F8, its fret pressed: after li r5,0, "not strummed", for the note judge)
 name = "LRBJoypadStrumHook"
 registers = ["r5"]
+
+# Frame rates above 60 (src/framerate.cpp, docs/frame-rate.md): the camera shake given the rate it is called at.
+[[midasm_hook]]
+address = 0x8242A1CC   # fcmpu cr6,f1,f29 (sub_8242A160: a random number against the kick's chance a call, f29)
+name = "LRBShakeKickHook"
+registers = ["f29"]
+[[midasm_hook]]
+address = 0x8242A394   # lwz r8,464(r31) (sub_8242A160, after fdivs f30,f31,f0: the spring's step, 60 / fps)
+name = "LRBShakeStepHook"
+registers = ["f30"]
+
+# Displays that are not 16:9 (src/widescreen.cpp, docs/ultrawide.md).
+[[midasm_hook]]
+address = 0x82325E74   # addi r3,r31,500 (sub_82325DF8, a camera's projection: f31 = its view's height / width)
+name = "LRBCameraAspectHook"
+registers = ["r31", "f31"]

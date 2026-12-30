@@ -19,12 +19,15 @@
 #include <string>
 
 #include "controller_layout.h"
+#include "crash_report.h"
 #include "fps_counter.h"
 #include "game_library.h"
+#include "game_menus.h"
 #include "native_x_renderer_lrb.h"
 #include "options.h"
 #include "project.h"
 #include "startup.h"
+#include "widescreen.h"
 
 REXCVAR_DECLARE(std::string, lrb_dump_image);
 
@@ -64,6 +67,7 @@ class LrbApp : public rex::ReXApp {
     auto exe_dir = rex::filesystem::GetExecutableFolder();
     lrb::EnsureDefaultConfig(exe_dir / GAME_CONFIG);
     if (!rex::ReXApp::SetupEnvironment()) return false;
+    lrb::InstallCrashReport(exe_dir / "logs");
     REXLOG_INFO("[startup] User data: {}", user_data_root().string());
     REXLOG_INFO("[startup] {}", native_x_renderer::Describe());
     if (!rex::cvar::Query<bool>("achievements_cache_only") && !native_x_renderer::ToolModeRequested() &&
@@ -71,6 +75,9 @@ class LrbApp : public rex::ReXApp {
       return false;
     }
     lrb::LoadLauncherOptions(exe_dir / GAME_OPTIONS, lrb::GpuPluginPath());
+    if (!rex::cvar::Query<bool>("achievements_cache_only") && !native_x_renderer::ToolModeRequested()) {
+      lrb::AddExitOption(game_data_root(), cache_root());
+    }
     return true;
   }
 
@@ -101,11 +108,26 @@ class LrbApp : public rex::ReXApp {
     // Its hooks are pass-throughs until this.
     native_x_renderer::Initialize(lrb::NativeXRendererProfile(), runtime() ? runtime()->graphics_system() : nullptr, window(),
                                   runtime() ? runtime()->cache_root() : std::filesystem::path());
+    // "Exit game" in the pause and main menus, and B on the title screen (src/game_menus.cpp).
+    lrb::InitializeGameMenus([this] {
+      app_context().CallInUIThreadDeferred([this] {
+        if (window()) window()->RequestClose();
+      });
+    });
+    if (window()) lrb::SetOutputSize(window()->GetActualPhysicalWidth(), window()->GetActualPhysicalHeight());
   }
 
-  // The frame rate over the game (src/fps_counter.cpp).
-  void OnCreateDialogs(rex::ui::ImGuiDrawer* drawer) override { fps_counter_ = lrb::CreateFpsCounter(drawer); }
-  void OnShutdown() override { fps_counter_.reset(); }
+  void OnWindowPixelSizeChanged(uint32_t width, uint32_t height) override { lrb::SetOutputSize(width, height); }
+
+  // Over the game: the frame rate (src/fps_counter.cpp), and the menus' bars on a wide screen (src/widescreen.cpp).
+  void OnCreateDialogs(rex::ui::ImGuiDrawer* drawer) override {
+    menu_bars_ = lrb::CreateMenuBars(drawer);
+    fps_counter_ = lrb::CreateFpsCounter(drawer);
+  }
+  void OnShutdown() override {
+    fps_counter_.reset();
+    menu_bars_.reset();
+  }
 
   // On exit, log whether the game asked to launch another executable.
   void OnGuestThreadExit(rex::system::XThread* thread) override {
@@ -121,4 +143,5 @@ class LrbApp : public rex::ReXApp {
 
  private:
   std::unique_ptr<rex::ui::ImGuiDialog> fps_counter_;
+  std::unique_ptr<rex::ui::ImGuiDialog> menu_bars_;
 };

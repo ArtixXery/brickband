@@ -58,7 +58,11 @@ set(LRB_SOURCES
     src/audio_barrier.cpp
     src/controller_layout.cpp
     src/fps_counter.cpp
+    src/crash_report.cpp
+    src/framerate.cpp
     src/game_library.cpp
+    src/game_menus.cpp
+    src/widescreen.cpp
     src/gpu_wait.cpp
     src/main.cpp
     src/native_x_renderer_lrb.cpp

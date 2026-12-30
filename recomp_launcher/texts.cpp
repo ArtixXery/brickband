@@ -317,6 +317,7 @@ const Texts kEnglish = {
     .incomplete_text = "That folder has default.xex but not the rest of %s: its gen folder with the .ark files. Choose the one with the whole game.",
     .open_installed = "Open",
     .installed_in = "Installed in",
+    .support = "Buy me a coffee",
 
     .game_missing = "%s was not found next to %s.",
     .starting_game = "Starting the game…",
@@ -1230,6 +1231,7 @@ const Texts kGerman = {
     .incomplete_text = "Dieser Ordner enthält default.xex, aber nicht den Rest von %s: den Ordner gen mit den .ark-Dateien. Wähle den Ordner mit dem ganzen Spiel.",
     .open_installed = "Öffnen",
     .installed_in = "Installiert in",
+    .support = "Spendier mir einen Kaffee",
 
     .game_missing = "%s wurde neben %s nicht gefunden.",
     .starting_game = "Das Spiel wird gestartet…",
@@ -2144,6 +2146,7 @@ const Texts kFrench = {
     .incomplete_text = "Ce dossier contient default.xex mais pas le reste de %s : son dossier gen avec les fichiers .ark. Choisissez celui du jeu complet.",
     .open_installed = "Ouvrir",
     .installed_in = "Installé dans",
+    .support = "Offrez-moi un café",
 
     .game_missing = "%s est introuvable à côté de %s.",
     .starting_game = "Lancement du jeu…",
@@ -3058,6 +3061,7 @@ const Texts kSpanish = {
     .incomplete_text = "Esa carpeta tiene default.xex pero no el resto de %s: su carpeta gen con los archivos .ark. Elige la que tiene el juego completo.",
     .open_installed = "Abrir",
     .installed_in = "Instalado en",
+    .support = "Invítame un café",
 
     .game_missing = "No se encontró %s junto a %s.",
     .starting_game = "Iniciando el juego…",
@@ -3971,6 +3975,7 @@ const Texts kItalian = {
     .incomplete_text = "Quella cartella ha default.xex ma non il resto di %s: la cartella gen con i file .ark. Scegli quella con il gioco completo.",
     .open_installed = "Apri",
     .installed_in = "Installato in",
+    .support = "Offrimi un caffè",
 
     .game_missing = "%s non trovato accanto a %s.",
     .starting_game = "Avvio del gioco…",

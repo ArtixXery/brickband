@@ -158,6 +158,7 @@ void App::PlayPage(const ImRect& rect) {
   }
   // Launcher 3.30 (Gustavo's "mods-galeria" mockup): a new version is a button of its own at the strip's right, to
   // Settings > Updates (Y too); none while the installed one is the latest.
+  float right = rect.Max.x - Px(56.0f);  // the free end of the strip's line
   if (const Release* newer = update_url_.empty() ? nullptr : NewerRelease()) {
     std::string number = newer->tag.size() > 1 && (newer->tag[0] == 'v' || newer->tag[0] == 'V') ? newer->tag.substr(1)
                                                                                                   : newer->tag;
@@ -167,6 +168,7 @@ void App::PlayPage(const ImRect& rect) {
     const float width = Px(16.0f) + Px(18.0f) + Px(10.0f) + MeasureText(kUpdate, text).x + Px(10.0f) + Px(16.0f) +
                         Px(16.0f);
     ImRect button(ImVec2(rect.Max.x - Px(56.0f) - width, strip_y), ImVec2(rect.Max.x - Px(56.0f), strip_y + strip_height));
+    right = button.Min.x - Px(20.0f);
     ItemState state = Item("##update", button);
     FillRect(button, state.hovered ? Fade(col::kAccent, 0.16f) : Fade(col::kAccent, 0.08f), 12.0f);
     StrokeRect(button, Fade(col::kAccent, state.hovered ? 0.9f : 0.6f), 12.0f);
@@ -209,6 +211,21 @@ void App::PlayPage(const ImRect& rect) {
                 8.0f);
     }
     x += width;
+  }
+
+  // Support for the author: small and grey at the right, brighter under the mouse.
+  if (*game::kSupportPage) {
+    constexpr Type kSupport{Font::kMedium, 14};
+    const float width = Px(12.0f) + Px(16.0f) + Px(8.0f) + MeasureText(kSupport, t_.support).x + Px(12.0f);
+    const ImRect r(ImVec2(right - width, strip_y + Px(6.0f)), ImVec2(right, strip_y + strip_height - Px(6.0f)));
+    const ItemState state = Item("##support", r);
+    const bool lit = state.hovered || state.focused;
+    FillRect(r, col::kPanel, 8.0f);
+    StrokeRect(r, col::kHairline, 8.0f);
+    DrawIcon(Icon::kHeart, ImVec2(r.Min.x + Px(12.0f), r.GetCenter().y - Px(8.0f)), 16.0f, lit ? col::kAccent : col::kTextDim, 1.75f);
+    DrawLabel(kSupport, ImVec2(r.Min.x + Px(36.0f), r.Min.y), lit ? col::kText : col::kTextMuted, t_.support, r.GetHeight());
+    if (state.focused) FocusRing(r, 8.0f);
+    if (state.pressed) OpenUrl(game::kSupportPage);
   }
 }
 

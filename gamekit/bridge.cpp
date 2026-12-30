@@ -7,7 +7,7 @@
 
 extern "C" {
 BrickBandHost brickband_host{};
-__declspec(dllexport) extern const char brickband_kit[] = "a2c15fba43a0cf7b";
+__declspec(dllexport) extern const char brickband_kit[] = "d917901c718027a1";
 int _fltused = 1;
 double __cdecl fma(double a, double b, double c) { return brickband_host.fma(a, b, c); }
 float __cdecl log2f(float x) { return brickband_host.log2f(x); }
@@ -48,7 +48,11 @@ struct BrickBandHook {
   PPCFunc* hook;
 };
 REX_EXTERN(__imp__sub_82160DB8);
+REX_EXTERN(__imp__sub_82193CB0);
 REX_EXTERN(__imp__sub_821DA4C0);
+REX_EXTERN(__imp__sub_8221C410);
+REX_EXTERN(__imp__sub_82270838);
+REX_EXTERN(__imp__sub_82306428);
 REX_EXTERN(__imp__sub_82369830);
 REX_EXTERN(__imp__sub_823CC180);
 REX_EXTERN(__imp__sub_82443E30);
@@ -95,7 +99,11 @@ REX_EXTERN(__imp__sub_826D83E0);
 REX_EXTERN(__imp__sub_8270B568);
 extern "C" __declspec(dllexport) BrickBandHook brickband_hooks[] = {
     {0x82160DB8, __imp__sub_82160DB8, __imp__sub_82160DB8},
+    {0x82193CB0, __imp__sub_82193CB0, __imp__sub_82193CB0},
     {0x821DA4C0, __imp__sub_821DA4C0, __imp__sub_821DA4C0},
+    {0x8221C410, __imp__sub_8221C410, __imp__sub_8221C410},
+    {0x82270838, __imp__sub_82270838, __imp__sub_82270838},
+    {0x82306428, __imp__sub_82306428, __imp__sub_82306428},
     {0x82369830, __imp__sub_82369830, __imp__sub_82369830},
     {0x823CC180, __imp__sub_823CC180, __imp__sub_823CC180},
     {0x82443E30, __imp__sub_82443E30, __imp__sub_82443E30},
@@ -142,59 +150,66 @@ extern "C" __declspec(dllexport) BrickBandHook brickband_hooks[] = {
     {0x8270B568, __imp__sub_8270B568, __imp__sub_8270B568},
     {0, nullptr, nullptr}};
 extern "C" REX_FUNC(sub_82160DB8) { brickband_hooks[0].hook(ctx, base); }
-extern "C" REX_FUNC(sub_821DA4C0) { brickband_hooks[1].hook(ctx, base); }
-extern "C" REX_FUNC(sub_82369830) { brickband_hooks[2].hook(ctx, base); }
-extern "C" REX_FUNC(sub_823CC180) { brickband_hooks[3].hook(ctx, base); }
-extern "C" REX_FUNC(sub_82443E30) { brickband_hooks[4].hook(ctx, base); }
-extern "C" REX_FUNC(sub_82443F88) { brickband_hooks[5].hook(ctx, base); }
-extern "C" REX_FUNC(sub_8247FAB8) { brickband_hooks[6].hook(ctx, base); }
-extern "C" REX_FUNC(sub_82495D60) { brickband_hooks[7].hook(ctx, base); }
-extern "C" REX_FUNC(sub_82495E20) { brickband_hooks[8].hook(ctx, base); }
-extern "C" REX_FUNC(sub_82496D50) { brickband_hooks[9].hook(ctx, base); }
-extern "C" REX_FUNC(sub_82496DA0) { brickband_hooks[10].hook(ctx, base); }
-extern "C" REX_FUNC(sub_82496F20) { brickband_hooks[11].hook(ctx, base); }
-extern "C" REX_FUNC(sub_82498110) { brickband_hooks[12].hook(ctx, base); }
-extern "C" REX_FUNC(sub_82498E90) { brickband_hooks[13].hook(ctx, base); }
-extern "C" REX_FUNC(sub_82499C18) { brickband_hooks[14].hook(ctx, base); }
-extern "C" REX_FUNC(sub_82499EA0) { brickband_hooks[15].hook(ctx, base); }
-extern "C" REX_FUNC(sub_8249E830) { brickband_hooks[16].hook(ctx, base); }
-extern "C" REX_FUNC(sub_8249E928) { brickband_hooks[17].hook(ctx, base); }
-extern "C" REX_FUNC(sub_8249EA48) { brickband_hooks[18].hook(ctx, base); }
-extern "C" REX_FUNC(sub_8249F060) { brickband_hooks[19].hook(ctx, base); }
-extern "C" REX_FUNC(sub_8249F190) { brickband_hooks[20].hook(ctx, base); }
-extern "C" REX_FUNC(sub_8249F4E0) { brickband_hooks[21].hook(ctx, base); }
-extern "C" REX_FUNC(sub_824A0970) { brickband_hooks[22].hook(ctx, base); }
-extern "C" REX_FUNC(sub_824A0A98) { brickband_hooks[23].hook(ctx, base); }
-extern "C" REX_FUNC(sub_824A0B68) { brickband_hooks[24].hook(ctx, base); }
-extern "C" REX_FUNC(sub_824A1000) { brickband_hooks[25].hook(ctx, base); }
-extern "C" REX_FUNC(sub_824A1048) { brickband_hooks[26].hook(ctx, base); }
-extern "C" REX_FUNC(sub_824A1560) { brickband_hooks[27].hook(ctx, base); }
-extern "C" REX_FUNC(sub_824A1950) { brickband_hooks[28].hook(ctx, base); }
-extern "C" REX_FUNC(sub_824A36D0) { brickband_hooks[29].hook(ctx, base); }
-extern "C" REX_FUNC(sub_824A37A8) { brickband_hooks[30].hook(ctx, base); }
-extern "C" REX_FUNC(sub_824A3A68) { brickband_hooks[31].hook(ctx, base); }
-extern "C" REX_FUNC(sub_824A3C28) { brickband_hooks[32].hook(ctx, base); }
-extern "C" REX_FUNC(sub_824A3DF8) { brickband_hooks[33].hook(ctx, base); }
-extern "C" REX_FUNC(sub_824A3F80) { brickband_hooks[34].hook(ctx, base); }
-extern "C" REX_FUNC(sub_824A8BC0) { brickband_hooks[35].hook(ctx, base); }
-extern "C" REX_FUNC(sub_824A8D30) { brickband_hooks[36].hook(ctx, base); }
-extern "C" REX_FUNC(sub_824A90A0) { brickband_hooks[37].hook(ctx, base); }
-extern "C" REX_FUNC(sub_824A9D28) { brickband_hooks[38].hook(ctx, base); }
-extern "C" REX_FUNC(sub_824AB010) { brickband_hooks[39].hook(ctx, base); }
-extern "C" REX_FUNC(sub_824AB440) { brickband_hooks[40].hook(ctx, base); }
-extern "C" REX_FUNC(sub_824AD2D0) { brickband_hooks[41].hook(ctx, base); }
-extern "C" REX_FUNC(sub_824ADD98) { brickband_hooks[42].hook(ctx, base); }
-extern "C" REX_FUNC(sub_824AE548) { brickband_hooks[43].hook(ctx, base); }
-extern "C" REX_FUNC(sub_826D83E0) { brickband_hooks[44].hook(ctx, base); }
-extern "C" REX_FUNC(sub_8270B568) { brickband_hooks[45].hook(ctx, base); }
+extern "C" REX_FUNC(sub_82193CB0) { brickband_hooks[1].hook(ctx, base); }
+extern "C" REX_FUNC(sub_821DA4C0) { brickband_hooks[2].hook(ctx, base); }
+extern "C" REX_FUNC(sub_8221C410) { brickband_hooks[3].hook(ctx, base); }
+extern "C" REX_FUNC(sub_82270838) { brickband_hooks[4].hook(ctx, base); }
+extern "C" REX_FUNC(sub_82306428) { brickband_hooks[5].hook(ctx, base); }
+extern "C" REX_FUNC(sub_82369830) { brickband_hooks[6].hook(ctx, base); }
+extern "C" REX_FUNC(sub_823CC180) { brickband_hooks[7].hook(ctx, base); }
+extern "C" REX_FUNC(sub_82443E30) { brickband_hooks[8].hook(ctx, base); }
+extern "C" REX_FUNC(sub_82443F88) { brickband_hooks[9].hook(ctx, base); }
+extern "C" REX_FUNC(sub_8247FAB8) { brickband_hooks[10].hook(ctx, base); }
+extern "C" REX_FUNC(sub_82495D60) { brickband_hooks[11].hook(ctx, base); }
+extern "C" REX_FUNC(sub_82495E20) { brickband_hooks[12].hook(ctx, base); }
+extern "C" REX_FUNC(sub_82496D50) { brickband_hooks[13].hook(ctx, base); }
+extern "C" REX_FUNC(sub_82496DA0) { brickband_hooks[14].hook(ctx, base); }
+extern "C" REX_FUNC(sub_82496F20) { brickband_hooks[15].hook(ctx, base); }
+extern "C" REX_FUNC(sub_82498110) { brickband_hooks[16].hook(ctx, base); }
+extern "C" REX_FUNC(sub_82498E90) { brickband_hooks[17].hook(ctx, base); }
+extern "C" REX_FUNC(sub_82499C18) { brickband_hooks[18].hook(ctx, base); }
+extern "C" REX_FUNC(sub_82499EA0) { brickband_hooks[19].hook(ctx, base); }
+extern "C" REX_FUNC(sub_8249E830) { brickband_hooks[20].hook(ctx, base); }
+extern "C" REX_FUNC(sub_8249E928) { brickband_hooks[21].hook(ctx, base); }
+extern "C" REX_FUNC(sub_8249EA48) { brickband_hooks[22].hook(ctx, base); }
+extern "C" REX_FUNC(sub_8249F060) { brickband_hooks[23].hook(ctx, base); }
+extern "C" REX_FUNC(sub_8249F190) { brickband_hooks[24].hook(ctx, base); }
+extern "C" REX_FUNC(sub_8249F4E0) { brickband_hooks[25].hook(ctx, base); }
+extern "C" REX_FUNC(sub_824A0970) { brickband_hooks[26].hook(ctx, base); }
+extern "C" REX_FUNC(sub_824A0A98) { brickband_hooks[27].hook(ctx, base); }
+extern "C" REX_FUNC(sub_824A0B68) { brickband_hooks[28].hook(ctx, base); }
+extern "C" REX_FUNC(sub_824A1000) { brickband_hooks[29].hook(ctx, base); }
+extern "C" REX_FUNC(sub_824A1048) { brickband_hooks[30].hook(ctx, base); }
+extern "C" REX_FUNC(sub_824A1560) { brickband_hooks[31].hook(ctx, base); }
+extern "C" REX_FUNC(sub_824A1950) { brickband_hooks[32].hook(ctx, base); }
+extern "C" REX_FUNC(sub_824A36D0) { brickband_hooks[33].hook(ctx, base); }
+extern "C" REX_FUNC(sub_824A37A8) { brickband_hooks[34].hook(ctx, base); }
+extern "C" REX_FUNC(sub_824A3A68) { brickband_hooks[35].hook(ctx, base); }
+extern "C" REX_FUNC(sub_824A3C28) { brickband_hooks[36].hook(ctx, base); }
+extern "C" REX_FUNC(sub_824A3DF8) { brickband_hooks[37].hook(ctx, base); }
+extern "C" REX_FUNC(sub_824A3F80) { brickband_hooks[38].hook(ctx, base); }
+extern "C" REX_FUNC(sub_824A8BC0) { brickband_hooks[39].hook(ctx, base); }
+extern "C" REX_FUNC(sub_824A8D30) { brickband_hooks[40].hook(ctx, base); }
+extern "C" REX_FUNC(sub_824A90A0) { brickband_hooks[41].hook(ctx, base); }
+extern "C" REX_FUNC(sub_824A9D28) { brickband_hooks[42].hook(ctx, base); }
+extern "C" REX_FUNC(sub_824AB010) { brickband_hooks[43].hook(ctx, base); }
+extern "C" REX_FUNC(sub_824AB440) { brickband_hooks[44].hook(ctx, base); }
+extern "C" REX_FUNC(sub_824AD2D0) { brickband_hooks[45].hook(ctx, base); }
+extern "C" REX_FUNC(sub_824ADD98) { brickband_hooks[46].hook(ctx, base); }
+extern "C" REX_FUNC(sub_824AE548) { brickband_hooks[47].hook(ctx, base); }
+extern "C" REX_FUNC(sub_826D83E0) { brickband_hooks[48].hook(ctx, base); }
+extern "C" REX_FUNC(sub_8270B568) { brickband_hooks[49].hook(ctx, base); }
 
 // Its hooks in the middle of a function, set by the program before the game starts.
-extern "C" __declspec(dllexport) void* brickband_midasm[6] = {};
+extern "C" __declspec(dllexport) void* brickband_midasm[9] = {};
 void LRBGpuWaitHook() { reinterpret_cast<void (*)()>(brickband_midasm[0])(); }
 void LRBLowFpsHook(PPCRegister& a0) { reinterpret_cast<void (*)(PPCRegister&)>(brickband_midasm[1])(a0); }
 void LRBControllerPadHook(PPCRegister& a0) { reinterpret_cast<void (*)(PPCRegister&)>(brickband_midasm[2])(a0); }
 void LRBJoypadWhammyHook(PPCRegister& a0, PPCRegister& a1) { reinterpret_cast<void (*)(PPCRegister&, PPCRegister&)>(brickband_midasm[3])(a0, a1); }
 void LRBJoypadStrumHook(PPCRegister& a0) { reinterpret_cast<void (*)(PPCRegister&)>(brickband_midasm[4])(a0); }
+void LRBShakeKickHook(PPCRegister& a0) { reinterpret_cast<void (*)(PPCRegister&)>(brickband_midasm[5])(a0); }
+void LRBShakeStepHook(PPCRegister& a0) { reinterpret_cast<void (*)(PPCRegister&)>(brickband_midasm[6])(a0); }
+void LRBCameraAspectHook(PPCRegister& a0, PPCRegister& a1) { reinterpret_cast<void (*)(PPCRegister&, PPCRegister&)>(brickband_midasm[7])(a0, a1); }
 
 #pragma comment(linker, "/export:brickband_host,DATA")
 #pragma comment(linker, "/export:?PPCImageConfig@@3UPPCImageInfo@rex@@B,DATA")

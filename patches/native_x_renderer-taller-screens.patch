@@ -1,0 +1,14 @@
+diff --git a/src/renderer.cpp b/src/renderer.cpp
+index b4f412e..f0b9d98 100644
+--- a/src/renderer.cpp
++++ b/src/renderer.cpp
+@@ -3052,7 +3052,8 @@ bool Initialize(const Profile& profile, rex::system::IGraphicsSystem* graphics,
+     double guest_aspect = double(guest_width) / guest_height;
+     double output_aspect = output.Height ? double(output.Width) / output.Height : guest_aspect;
+     double asked_aspect = REXCVAR_GET(native_x_renderer_aspect);
+-    double image_aspect = asked_aspect > 0.0 ? asked_aspect : output_aspect;
++    // Brick Band: never narrower than the game's own: its cameras only widen, and a 16:10 screen stretched the image.
++    double image_aspect = asked_aspect > 0.0 ? asked_aspect : std::max(output_aspect, guest_aspect);
+     bool fill = profile.widens_cameras && REXCVAR_GET(native_x_renderer_fill_screen) &&
+                 std::abs(image_aspect / guest_aspect - 1.0) > 0.01;
+     double fit = fill ? std::min(double(output.Height) / guest_height,

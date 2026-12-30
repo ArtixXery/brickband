@@ -132,6 +132,8 @@ const native_x_renderer::Profile& NativeXRendererProfile() {
     p.ao_radius = 18.0f;  // inches, the engine's unit: Rock Band 2's
     // The engine's flares read last frame's occlusion queries, a new one per test, as in The Beatles: Rock Band.
     p.queries_answered_per_use = true;
+    // The game's cameras are widened by AspectFactor() (src/widescreen.cpp): a screen of another shape is filled.
+    p.widens_cameras = true;
     p.title_id = 0x575207F0;
     p.read_shader_archives = [](const std::filesystem::path& game_data_root,
                                 const std::function<void(const uint8_t* data, size_t size)>& add) {

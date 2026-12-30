@@ -331,6 +331,7 @@ struct Texts {
   const char* incomplete_text;  // %s: the game
   const char* open_installed;
   const char* installed_in;
+  const char* support;  // the home page's link to game::kSupportPage
 
   // Errors.
   const char* game_missing;  // %s: the game's executable, %s: the launcher

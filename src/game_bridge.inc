@@ -1,9 +1,13 @@
 // Written by scripts/make_bridge.py: do not edit.
 // The program's side of the bridge (src/game_library.cpp includes it).
 
-constexpr char kKit[] = "a2c15fba43a0cf7b";
+constexpr char kKit[] = "d917901c718027a1";
 PPCFunc* original_82160DB8 = nullptr;
+PPCFunc* original_82193CB0 = nullptr;
 PPCFunc* original_821DA4C0 = nullptr;
+PPCFunc* original_8221C410 = nullptr;
+PPCFunc* original_82270838 = nullptr;
+PPCFunc* original_82306428 = nullptr;
 PPCFunc* original_82369830 = nullptr;
 PPCFunc* original_823CC180 = nullptr;
 PPCFunc* original_82443E30 = nullptr;
@@ -48,14 +52,23 @@ PPCFunc* original_824ADD98 = nullptr;
 PPCFunc* original_824AE548 = nullptr;
 PPCFunc* original_826D83E0 = nullptr;
 PPCFunc* original_8270B568 = nullptr;
+PPCFunc* call_82193718 = nullptr;
 PPCFunc* call_824038D8 = nullptr;
 
 }  // namespace
 
 REX_EXTERN(sub_82160DB8);
 extern "C" REX_FUNC(__imp__sub_82160DB8) { original_82160DB8(ctx, base); }
+REX_EXTERN(sub_82193CB0);
+extern "C" REX_FUNC(__imp__sub_82193CB0) { original_82193CB0(ctx, base); }
 REX_EXTERN(sub_821DA4C0);
 extern "C" REX_FUNC(__imp__sub_821DA4C0) { original_821DA4C0(ctx, base); }
+REX_EXTERN(sub_8221C410);
+extern "C" REX_FUNC(__imp__sub_8221C410) { original_8221C410(ctx, base); }
+REX_EXTERN(sub_82270838);
+extern "C" REX_FUNC(__imp__sub_82270838) { original_82270838(ctx, base); }
+REX_EXTERN(sub_82306428);
+extern "C" REX_FUNC(__imp__sub_82306428) { original_82306428(ctx, base); }
 REX_EXTERN(sub_82369830);
 extern "C" REX_FUNC(__imp__sub_82369830) { original_82369830(ctx, base); }
 REX_EXTERN(sub_823CC180);
@@ -144,12 +157,16 @@ REX_EXTERN(sub_826D83E0);
 extern "C" REX_FUNC(__imp__sub_826D83E0) { original_826D83E0(ctx, base); }
 REX_EXTERN(sub_8270B568);
 extern "C" REX_FUNC(__imp__sub_8270B568) { original_8270B568(ctx, base); }
+extern "C" REX_FUNC(sub_82193718) { call_82193718(ctx, base); }
 extern "C" REX_FUNC(sub_824038D8) { call_824038D8(ctx, base); }
 void LRBGpuWaitHook();
 void LRBLowFpsHook(PPCRegister&);
 void LRBControllerPadHook(PPCRegister&);
 void LRBJoypadWhammyHook(PPCRegister&, PPCRegister&);
 void LRBJoypadStrumHook(PPCRegister&);
+void LRBShakeKickHook(PPCRegister&);
+void LRBShakeStepHook(PPCRegister&);
+void LRBCameraAspectHook(PPCRegister&, PPCRegister&);
 
 namespace {
 
@@ -160,7 +177,11 @@ struct HookEntry {
 };
 const HookEntry kHooks[] = {
     {0x82160DB8, &original_82160DB8, sub_82160DB8},
+    {0x82193CB0, &original_82193CB0, sub_82193CB0},
     {0x821DA4C0, &original_821DA4C0, sub_821DA4C0},
+    {0x8221C410, &original_8221C410, sub_8221C410},
+    {0x82270838, &original_82270838, sub_82270838},
+    {0x82306428, &original_82306428, sub_82306428},
     {0x82369830, &original_82369830, sub_82369830},
     {0x823CC180, &original_823CC180, sub_823CC180},
     {0x82443E30, &original_82443E30, sub_82443E30},
@@ -207,6 +228,7 @@ const HookEntry kHooks[] = {
     {0x8270B568, &original_8270B568, sub_8270B568},
 };
 const HookEntry kCalls[] = {
+    {0x82193718, &call_82193718, nullptr},
     {0x824038D8, &call_824038D8, nullptr},
 };
 void* const kMidasm[] = {
@@ -215,4 +237,7 @@ void* const kMidasm[] = {
     reinterpret_cast<void*>(&LRBControllerPadHook),
     reinterpret_cast<void*>(&LRBJoypadWhammyHook),
     reinterpret_cast<void*>(&LRBJoypadStrumHook),
+    reinterpret_cast<void*>(&LRBShakeKickHook),
+    reinterpret_cast<void*>(&LRBShakeStepHook),
+    reinterpret_cast<void*>(&LRBCameraAspectHook),
 };

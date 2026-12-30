@@ -101,6 +101,10 @@ audio_wasapi_exclusive_queue = 2
 # without it they came out as a mosaic of other data (docs/character-faces.md). About 0.1 core more
 # in a song, 60 FPS kept. "none" = off (the SDK default).
 readback_resolve = "full"
+# The renderer: NativeXRenderer, also when the game is started without Brick Band Launcher (from RecompLauncher).
+# false = the emulated Xbox 360 GPU, slower and at 1280x720.
+native_x_renderer = true
+
 # NativeXRenderer's ambient occlusion (Brick Band Launcher's Graphics row, off by default) computed at half the 3D
 # view's width and height and enlarged onto it by depth (its D184): the game's own 720 lines at 1440, as in GH Warriors of
 # Rock (Ultra 1.36 -> 0.41 ms of the GPU a frame there). "full" = at the view's resolution.
