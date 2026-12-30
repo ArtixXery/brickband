@@ -1,7 +1,7 @@
 # LRBRecomp - static recompilation of LRB (Xbox 360), built on the ReXGlue SDK, drawn by the SDK's Xenos
 # emulation; or by NativeXRenderer (native_x_renderer/).
 #
-# The SDK is the thirdparty/rexglue-sdk git submodule: ElGuslml/rexglue-sdk, branch recomp, the official
+# The SDK is the thirdparty/rexglue-sdk git submodule: ArtixXery/rexglue-sdk, branch brickband, a fork of ElGuslml/rexglue-sdk, the official
 # nightly of 2026-10-02 (v0.10.0 and 24 later commits) with the changes these projects and NativeXRenderer
 # need, one commit each (RECOMP.md there).
 # SDK boilerplate lives in generated/rexglue.cmake.
@@ -25,8 +25,8 @@ set(REXSDK_DIR "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/rexglue-sdk" CACHE PATH
     "Path to the rexglue-sdk source tree" FORCE)
 if(NOT EXISTS "${REXSDK_DIR}/RECOMP.md")
     message(FATAL_ERROR
-        "The ReXGlue SDK submodule (${REXSDK_DIR}) is missing or not on the recomp branch of "
-        "ElGuslml/rexglue-sdk. Run: git submodule sync && git submodule update --init --recursive --force")
+        "The ReXGlue SDK submodule (${REXSDK_DIR}) is missing or not on the brickband branch of "
+        "ArtixXery/rexglue-sdk. Run: git submodule sync && git submodule update --init --recursive --force")
 endif()
 
 # Both graphics backends: D3D12 and Vulkan.

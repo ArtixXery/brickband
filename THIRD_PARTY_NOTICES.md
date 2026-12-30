@@ -41,9 +41,9 @@ updates. It also contains:
 ## ReXGlue SDK
 
 - **ReXGlue SDK**: https://github.com/rexglue/rexglue-sdk, BSD 3-Clause, Copyright (c) 2026 Tom Clay.
-  License: `thirdparty/rexglue-sdk/LICENSE`. This project builds the SDK from source: the `recomp` branch of
-  https://github.com/ElGuslml/rexglue-sdk, the official nightly of 2026-10-02 (after v0.10.0) with this
-  project's changes as commits.
+  License: `thirdparty/rexglue-sdk/LICENSE`. This project builds the SDK from source: the `brickband` branch of
+  https://github.com/ArtixXery/rexglue-sdk, a fork of https://github.com/ElGuslml/rexglue-sdk: the official nightly of
+  2026-10-02 (after v0.10.0) with changes as commits.
 - **Xenia**: https://xenia.jp, BSD 3-Clause, Copyright (c) 2022 Ben Vanik and Xenia project contributors.
   Portions of the ReXGlue SDK are derived from Xenia (same license file).
 
@@ -85,7 +85,7 @@ Components used only for tests or other platforms (Catch2, MoltenVK) are not par
 
 FFmpeg and libmspack are statically linked into `rexruntime.dll`. As required by the LGPL, the complete
 source code needed to rebuild that library is available: this repository and the ReXGlue SDK submodule at the
-pinned commit of its public `recomp` branch (https://github.com/ElGuslml/rexglue-sdk). You can modify those
+pinned commit of its public `brickband` branch (https://github.com/ArtixXery/rexglue-sdk). You can modify those
 components and rebuild `rexruntime.dll` with the instructions in `README.md`.
 
 ## In the release's `kit/` folder

@@ -1,7 +1,7 @@
 [submodule "thirdparty/rexglue-sdk"]
 	path = thirdparty/rexglue-sdk
-	url = https://github.com/ElGuslml/rexglue-sdk
-	branch = recomp
+	url = https://github.com/ArtixXery/rexglue-sdk
+	branch = brickband
 	ignore = dirty
 [submodule "native_x_renderer/thirdparty/diligent-core"]
 	path = native_x_renderer/thirdparty/diligent-core
