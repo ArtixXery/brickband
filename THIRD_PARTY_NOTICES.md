@@ -15,9 +15,9 @@ RB2Recomp and TBRBRecomp (https://github.com/ElGuslml), Copyright (c) 2026 Gusta
 ## NativeXRenderer
 
 The renderer, [NativeXRenderer](https://github.com/ElGuslml/NativeXRenderer) (`native_x_renderer/`, a
-submodule), is MIT. It brings DiligentCore (Apache 2.0), SPIRV-Cross (Apache 2.0), volk (MIT), NVIDIA DLSS
+copy of its commit `650be87` with changes of this project), is MIT. It brings DiligentCore (Apache 2.0), SPIRV-Cross (Apache 2.0), volk (MIT), NVIDIA DLSS
 and NGX (NVIDIA RTX SDKs License; `nvngx_dlss.dll` is shipped only when the game offers a DLSS mode) and SMAA
-(MIT-style). Their notices: [`native_x_renderer/THIRD_PARTY_NOTICES.md`](https://github.com/ElGuslml/NativeXRenderer/blob/main/THIRD_PARTY_NOTICES.md).
+(MIT-style). Their notices: [`native_x_renderer/THIRD_PARTY_NOTICES.md`](native_x_renderer/THIRD_PARTY_NOTICES.md).
 
 NVIDIA and DLSS are trademarks or registered trademarks of NVIDIA Corporation in the U.S. and other countries.
 

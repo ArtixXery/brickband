@@ -3,7 +3,7 @@
 	url = https://github.com/ElGuslml/rexglue-sdk
 	branch = recomp
 	ignore = dirty
-[submodule "native_x_renderer"]
-	path = native_x_renderer
-	url = https://github.com/ElGuslml/NativeXRenderer.git
+[submodule "native_x_renderer/thirdparty/diligent-core"]
+	path = native_x_renderer/thirdparty/diligent-core
+	url = https://github.com/DiligentGraphics/DiligentCore.git
 	ignore = dirty

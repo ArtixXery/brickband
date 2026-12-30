@@ -184,7 +184,7 @@ The launcher is in `out/build/win-amd64-release/`; `python scripts/package.py` m
 | `src/`, `lrb_*.toml` | The host and this game's patches; the code generator's input |
 | `builder/`, `gamekit/` | What compiles the game on the player's computer |
 | `launcher/`, `recomp_launcher/` | The launcher: this game's profile and art, and its code |
-| `native_x_renderer/`, `patches/` | The Vulkan renderer (a submodule) and the changes made to it |
+| `native_x_renderer/` | The Vulkan renderer, a copy of [NativeXRenderer](https://github.com/ElGuslml/NativeXRenderer) with changes |
 | `scripts/` | Build, tests and investigation tools |
 | `reference/rb2/` | RB2Recomp's patches still to be ported: not built |
 

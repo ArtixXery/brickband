@@ -11,7 +11,7 @@ sides, and nothing is stretched. The HUD and the menus keep their proportions in
 **Bars in the menus.** Their art ends where a 16:9 screen does, so outside a song the sides are black. `lrb_menu_bars = false` removes
 the bars. A song is told by its screen's name (`test_game_screen`, in the UI manager at `0x827A3698`).
 
-**Taller screens** (16:10, 4:3) keep the 16:9 image with bars above and below (`patches/native_x_renderer-taller-screens.patch`): the
+**Taller screens** (16:10, 4:3) keep the 16:9 image with bars above and below (`native_x_renderer/src/renderer.cpp`): the
 cameras only widen.
 
 **Off.** Image format 16:9 in the launcher, or `native_x_renderer_fill_screen = false`.

@@ -99,7 +99,7 @@ void SetOutputSize(uint32_t width, uint32_t height) {
   if (native_x_renderer::Renders()) {
     // NativeXRenderer renders at the output's aspect ratio when it fills it (the profile says these hooks widen the
     // cameras): the hooks follow its factor, whatever lrb_ultrawide says. They widen views only: a
-    // screen taller than 16:9 keeps the image 16:9, with bars (patches/native_x_renderer-taller-screens.patch).
+    // screen taller than 16:9 keeps the image 16:9, with bars (native_x_renderer/src/renderer.cpp).
     double native = native_x_renderer::AspectFactor();
     if (native > 1.0) {
       factor = native;

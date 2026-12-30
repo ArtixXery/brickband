@@ -1,5 +1,5 @@
 # LRBRecomp - static recompilation of LRB (Xbox 360), built on the ReXGlue SDK, drawn by the SDK's Xenos
-# emulation; or by NativeXRenderer (native_x_renderer/, a submodule).
+# emulation; or by NativeXRenderer (native_x_renderer/).
 #
 # The SDK is the thirdparty/rexglue-sdk git submodule: ElGuslml/rexglue-sdk, branch recomp, the official
 # nightly of 2026-10-02 (v0.10.0 and 24 later commits) with the changes these projects and NativeXRenderer
@@ -89,21 +89,9 @@ rexglue_configure_target(lrb GPU_PLUGINS xenos)
 
 # NativeXRenderer: the native renderer (src/native_x_renderer_lrb.cpp: hooks and profile), and NVIDIA's runtime beside the
 # executable.
-# This project's changes to it (patches/), applied to the submodule's files the first time.
-find_package(Git QUIET)
-file(GLOB NXR_PATCHES "${CMAKE_CURRENT_SOURCE_DIR}/patches/native_x_renderer-*.patch")
-foreach(patch ${NXR_PATCHES})
-    execute_process(COMMAND "${GIT_EXECUTABLE}" apply --reverse --check "${patch}"
-        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/native_x_renderer" RESULT_VARIABLE missing OUTPUT_QUIET ERROR_QUIET)
-    if(missing)
-        execute_process(COMMAND "${GIT_EXECUTABLE}" apply "${patch}"
-            WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/native_x_renderer" RESULT_VARIABLE failed)
-        if(failed)
-            message(FATAL_ERROR "${patch} does not apply to native_x_renderer")
-        endif()
-        message(STATUS "Applied ${patch}")
-    endif()
-endforeach()
+if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/native_x_renderer/thirdparty/diligent-core/CMakeLists.txt")
+    message(FATAL_ERROR "DiligentCore is missing. Run: git submodule update --init --recursive")
+endif()
 add_subdirectory(native_x_renderer)
 target_link_libraries(lrb PRIVATE native_x_renderer)
 native_x_renderer_copy_runtime(lrb)
