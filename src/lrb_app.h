@@ -108,6 +108,7 @@ class LrbApp : public rex::ReXApp {
 
   // Window title (the SDK sets "<app name> <SDK build stamp>").
   void OnPostSetup() override {
+    lrb::RaisePriority();
     if (window()) {
       window()->SetTitle(GAME_TITLE);
     }

@@ -18,6 +18,9 @@ void InitializeGameMenus(std::function<void()> exit);
 // The name of the screen the game is on, empty while it goes from one to another.
 std::string CurrentScreen();
 
+// Whether the song has ended and its stage still shows behind the score, the failure or what to do next.
+bool SongIsOver();
+
 // Whether a song is on the screen: the stage, made for any width, and not a menu.
 bool StageShown();
 

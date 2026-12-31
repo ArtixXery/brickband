@@ -2,6 +2,8 @@
 
 #include "builder.h"
 
+#include "pack.h"
+
 #include "kit_id.h"
 
 #ifndef NOMINMAX
@@ -137,11 +139,11 @@ int DefaultJobs() {
 
 bool IsBuilt(const fs::path& program, const fs::path& xex) {
   std::error_code ec;
-  return fs::is_regular_file(program / kLibrary, ec) && fs::is_regular_file(xex, ec) &&
+  return !pack::Pending(program) && fs::is_regular_file(program / kLibrary, ec) && fs::is_regular_file(xex, ec) &&
          ReadText(program / kStamp) == StampFor(xex);
 }
 
-bool Build(const Options& options, const Progress& progress, const std::atomic<bool>& cancel, std::string& error) {
+bool Build(const Options& options, const Progress& report, const std::atomic<bool>& cancel, std::string& error) {
   const fs::path kit = options.program / L"kit";
   const fs::path work = options.program / L"kit_work";
   const fs::path log = options.program / L"logs" / L"build.log";
@@ -156,6 +158,19 @@ bool Build(const Options& options, const Progress& progress, const std::atomic<b
   };
   fs::create_directories(log.parent_path(), ec);
   std::ofstream(log, std::ios::binary | std::ios::trunc) << "kit " BRICKBAND_KIT ", " << Utf8(options.xex) << "\n";
+  // The release's inner package first (pack.h), after an installation or an update.
+  constexpr double kPackPart = 0.12;
+  const bool packed = pack::Pending(options.program);
+  const Progress progress = [&](Stage stage, double fraction) {
+    report(stage, packed ? kPackPart + (1.0 - kPackPart) * fraction : fraction);
+  };
+  if (packed) {
+    std::string what;
+    if (!pack::Open(options.program, [&](double part) { report(Stage::kUnpack, kPackPart * part); }, cancel, what)) {
+      return fail(what, {});
+    }
+    if (IsBuilt(options.program, options.xex)) return true;
+  }
   for (const wchar_t* tool : {L"bin/clang++.exe", L"bin/lld-link.exe", L"bin/rexglue.exe", L"bridge.cpp", L"rexruntime.lib"}) {
     if (!fs::is_regular_file(kit / tool, ec)) return fail("missing: kit/" + Utf8(tool), {});
   }

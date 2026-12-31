@@ -41,9 +41,11 @@
 #include <cstdlib>
 #include <cwchar>
 #include <filesystem>
+#include <fstream>
 #include <initializer_list>
 #include <string>
 #include <unordered_map>
+#include <vector>
 
 #include "app.h"
 #include "game.h"
@@ -354,6 +356,38 @@ bool GamepadHeld() {
   return false;
 }
 
+// The game's own log of its pauses and songs (src/pause_log.cpp) copied here when it ends: a report often comes with
+// this log alone.
+void LogGamePauses(const std::filesystem::path& exe_dir) {
+  std::error_code ec;
+  std::filesystem::path newest;
+  std::filesystem::file_time_type when{};
+  for (const auto& entry : std::filesystem::directory_iterator(exe_dir / L"logs", ec)) {
+    const std::wstring name = entry.path().filename().wstring();
+    if (!name.starts_with(L"lrb_") || !name.ends_with(L".log")) continue;
+    if (const auto written = entry.last_write_time(ec); newest.empty() || written > when) newest = entry.path(), when = written;
+  }
+  if (newest.empty()) return;
+  std::ifstream file(newest);
+  std::vector<std::string> lines;
+  std::string about;
+  for (std::string line; std::getline(file, line);) {
+    const size_t text = line.find("[t");
+    if (text == std::string::npos || line.size() < 24) continue;
+    const std::string time = line.substr(12, 12);
+    for (const char* mark : {"[pause] ", "[song] "}) {
+      if (const size_t at = line.find(mark); at != std::string::npos && line.find("splash_") == std::string::npos) {
+        lines.push_back(time + " " + line.substr(at));
+      }
+    }
+    if (const size_t at = line.find("[native_x_renderer] antialiasing: "); at != std::string::npos) about = line.substr(at + 20, 120);
+  }
+  constexpr size_t kMost = 60;
+  launcher::Log("the game's log, %s: %zu lines of songs and pauses; %s", launcher::LogText(newest.filename().wstring()).c_str(),
+                lines.size(), about.c_str());
+  for (size_t i = lines.size() > kMost ? lines.size() - kMost : 0; i < lines.size(); ++i) launcher::Log("  %s", lines[i].c_str());
+}
+
 const char* FocusText(SDL_Window* window) {
   return SDL_GetWindowFlags(window) & SDL_WINDOW_INPUT_FOCUS ? "with the keyboard focus"
                                                              : "without the keyboard focus";
@@ -575,6 +609,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
         launcher::Log("the game exited (code 0x%08X) after %.1f s", exit_code,
                       double(SDL_GetTicks() - game_started_at) / 1000.0);
         game.Close();
+        LogGamePauses(exe_dir);
         launcher::StopPadRelay();
         if (!launcher::RelaysPads()) {
           launcher::ChooseGameInputReports();

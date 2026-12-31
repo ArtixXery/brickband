@@ -40,3 +40,12 @@ Direct3D 12's only.
 **Turning it off.** The launcher's renderer row, or `--native_x_renderer=false`.
 
 **Testing.** `scripts/game_shots.ps1` runs the game with buttons pressed by the clock (`--lrb_test_input`) and takes pictures.
+
+## Shaders prepared before the first song
+
+`res/575207F0.pipelines.list` names the shaders and pipelines seen while playing on 24 stages (221 and 383), by their hashes: nothing of the
+game is in it. Before Play the launcher has the game prepare them for this graphics card ("Compiling shaders"), with the shaders read from the
+player's own `xbox_shaders`. Without it, the first time on a stage the game stopped for 57 to 216 ms, waiting for them.
+
+To make it again: play with `--lrb_test_stage=big_club/moon/moon.milo` (any stage, by its file), each with user data of its own, then
+`--native_x_renderer_make_pipeline_list=<list> --native_x_renderer_pipeline_list_inputs=<a.pipelines>|<b.pipelines>`.

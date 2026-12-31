@@ -14,6 +14,7 @@
 #include <memory>
 #include <string_view>
 
+#include "activity.h"  // Brick Band
 #include "internal.h"
 #include "observer.h"
 #include "renderer.h"
@@ -118,6 +119,12 @@ void ResetTemporalHistory() {
 
 void SetMainActivity(bool on) {
   if (g_renderer) renderer::SetMainActivity(on);
+}
+
+Activity GetActivity() {  // Brick Band
+  auto get = [](const std::atomic<uint64_t>& n) { return n.load(std::memory_order_relaxed); };
+  return {get(g_activity.pipelines), get(g_activity.textures), get(g_activity.present_us), get(g_activity.shaders_us),
+          get(g_activity.queries_us), g_activity.gpu_ms.load(std::memory_order_relaxed)};
 }
 
 namespace detail {

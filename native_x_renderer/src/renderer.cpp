@@ -17,6 +17,7 @@
 #include "renderer.h"
 
 #include "aa.h"
+#include "activity.h"  // Brick Band
 #include "ao.h"
 #include "upscaler.h"
 #include "framegen.h"
@@ -579,6 +580,7 @@ class FrameTimer {
         double ms = double(data.Duration) * 1000.0 / double(data.Frequency);
         total_ms_ += ms;
         max_ms_ = std::max(max_ms_, ms);
+        g_activity.gpu_ms.store(float(ms), std::memory_order_relaxed);  // Brick Band
         ++frames_;
         recent_ms_ = recent_ms_ > 0.0 ? recent_ms_ + (ms - recent_ms_) * 0.1 : ms;
       } else {
@@ -2418,6 +2420,7 @@ void FinishPresent(bool on_record_thread = false, bool show = true) {
   }
   g_timer.End(g_device->context());
   double wait_ms = g_device->Present(!on_record_thread, show);
+  CountMs(g_activity.present_us, wait_ms);  // Brick Band
   g_timer.Begin(g_device->context());
   if (g_passes.enabled()) g_passes.FrameBegin(g_device->context());
   // D164: the last view's evaluation, before anything of this frame touches its inputs. With the record thread (D154)
@@ -3585,6 +3588,7 @@ void OnQueryGetDataLeave(PPCContext& ctx, uint8_t* base) {
       result = g_queries.Find(use.use, &samples);
     }
     waited_ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
+    CountMs(g_activity.queries_us, waited_ms);  // Brick Band
   }
   constexpr uint32_t kSOk = 0, kSFalse = 1;
   if (result != OcclusionQueries::UseResult::kArrived) {

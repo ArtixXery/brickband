@@ -32,6 +32,8 @@
 #include <string_view>
 #include <vector>
 
+REXCVAR_DEFINE_STRING(lrb_test_stage, "", "LRB", "For tests: the stage quickplay uses, by its file (big_club/moon/moon.milo)");
+REXCVAR_DEFINE_BOOL(lrb_test_win, false, "LRB", "For tests: Resume in the pause menu wins the song");
 REXCVAR_DEFINE_BOOL(lrb_exit_option, true, "LRB",
                     "\"Exit game\" in the game's pause and main menus (applies at the next start)");
 
@@ -213,6 +215,11 @@ bool ChangePause(Node& file) {
                   " {ui goto_screen {gamemode get confirm_quit_screen}})");
   std::vector<Node> leave = Script("{if {== [exit_destination] brickband_exit} {exit}}");
   quit->nodes.insert(quit->nodes.begin() + 1, leave[0]);
+  if (REXCVAR_GET(lrb_test_win)) {
+    Node* exit = Entry(panel, "exit");
+    if (!exit) return false;
+    Append(*exit, "{{beatmatch active_player 0} win 3}");
+  }
   return true;
 }
 
@@ -275,6 +282,15 @@ bool ChangeLanguage(Node& file) {
                 " {do {set [brickband_language_set] TRUE}"
                 " {unless " + same + " {ui goto_screen loading_language_" + name + "_screen}}}}");
   Append(*panel, "(brickband_language_set FALSE)");
+  return true;
+}
+
+// For the tools: quickplay on any stage, whatever the save has unlocked (the pipeline list, docs/native-x-renderer.md).
+bool ChangeStage(Node& file, const std::string& stage) {
+  Node* panel = Object(file, "quickplay_venuepanel");
+  Node* set = Entry(panel, "set_venue");
+  if (!set) return false;
+  Append(*set, "{tour set_qp_venue {symbol \"" + stage + "\"}}");
   return true;
 }
 
@@ -391,6 +407,11 @@ void AddExitOption(const std::filesystem::path& game_data_root, const std::files
     return;
   }
 
+  if (const std::string stage = REXCVAR_GET(lrb_test_stage); !stage.empty() &&
+      !change("fusion/ui/garage/gen/garage_venuepanel.dtb", [&](Node& file) { return ChangeStage(file, stage); })) {
+    return;
+  }
+
   const std::filesystem::path overlay = cache_root / "menus";
   std::error_code ec;
   std::filesystem::create_directories(overlay / "gen", ec);
@@ -416,8 +437,20 @@ void InitializeGameMenus(std::function<void()> exit) {
 bool StageShown() {
   const uint8_t* base = GuestBase();
   if (!base) return false;
-  // test_game_screen in quickplay; the pause menu's art is 16:9 like the others'.
-  return ScreenName(base).ends_with("game_screen");
+  // test_game_screen in quickplay; the pause menu's art is 16:9 like the others'. Not the score, coop_endgame_screen.
+  const std::string_view name = ScreenName(base);
+  return name.ends_with("game_screen") && !name.ends_with("endgame_screen");
+}
+
+bool SongIsOver() {
+  const uint8_t* base = GuestBase();
+  if (!base) return false;
+  // The screens of fusion/ui/endgame.
+  const std::string_view name = ScreenName(base);
+  for (std::string_view part : {"endgame", "complete", "lose", "itemunlocked", "nextstats", "special_event"}) {
+    if (name.find(part) != std::string_view::npos) return true;
+  }
+  return false;
 }
 
 }  // namespace lrb

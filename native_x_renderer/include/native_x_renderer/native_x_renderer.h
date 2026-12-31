@@ -345,6 +345,15 @@ void ResetTemporalHistory();
 // thread; nothing without NativeXRenderer.
 void SetMainActivity(bool on);
 
+// Brick Band: what the renderer has done and waited for since the start, and the GPU's time for the last frame it
+// finished: two readings around a pause say what it was doing. From any thread; zeros without NativeXRenderer.
+struct Activity {
+  uint64_t pipelines = 0, textures = 0;                         // made; loaded
+  uint64_t present_us = 0, shaders_us = 0, queries_us = 0;      // waited, in microseconds
+  float gpu_ms = 0.0f;
+};
+Activity GetActivity();
+
 // D177: an image drawn instead of the guest texture whose base level hashes to `hash` (the hash
 // native_x_renderer_texture_log gives, D176), from now on; an empty path: the texture's own again (or D176's folder
 // image). `brightness`: the image's colors times it, toward black (1 = as it is), or kAutoBrightness: darkened only as

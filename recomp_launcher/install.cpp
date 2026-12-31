@@ -19,6 +19,7 @@
 #include <vector>
 
 #include "builder/builder.h"
+#include "builder/pack.h"
 #include "game.h"
 
 namespace launcher {
@@ -477,6 +478,9 @@ bool Extraction::BuildLibrary(const Job& job) {
   if (job.game.path.empty()) files = GameDataRoot(job.destination);
   const std::filesystem::path xex = files / game::kDiscExecutable;
   if (builder::IsBuilt(job.destination, xex)) return true;
+  // What the release's inner package will leave in a new folder, for Undo.
+  std::vector<std::filesystem::path> unpacked;
+  if (!SameFolder(job.exe_dir, job.destination)) unpacked = pack::Files(job.destination);
   std::string error;
   const bool ok = builder::Build({.program = job.destination, .xex = xex},
                                  [this](builder::Stage, double fraction) {
@@ -490,6 +494,12 @@ bool Extraction::BuildLibrary(const Job& job) {
     return true;
   }
   if (cancel_) {  // nobody needs its log then
+    for (const auto& file : unpacked) {
+      written_.push_back(job.destination / file);
+      for (auto folder = file.parent_path(); !folder.empty(); folder = folder.parent_path()) {
+        directories_.push_back(job.destination / folder);
+      }
+    }
     written_.push_back(job.destination / L"logs" / L"build.log");
     if (!SameFolder(job.exe_dir, job.destination)) {
       directories_.push_back(job.destination / L"logs");

@@ -1,7 +1,7 @@
 // Written by scripts/make_bridge.py: do not edit.
 // The program's side of the bridge (src/game_library.cpp includes it).
 
-constexpr char kKit[] = "dea78abcc4c29014";
+constexpr char kKit[] = "23f9831de7c9e09a";
 PPCFunc* original_82160DB8 = nullptr;
 PPCFunc* original_82193CB0 = nullptr;
 PPCFunc* original_821DA4C0 = nullptr;

@@ -7,7 +7,7 @@
 
 extern "C" {
 BrickBandHost brickband_host{};
-__declspec(dllexport) extern const char brickband_kit[] = "dea78abcc4c29014";
+__declspec(dllexport) extern const char brickband_kit[] = "23f9831de7c9e09a";
 int _fltused = 1;
 double __cdecl fma(double a, double b, double c) { return brickband_host.fma(a, b, c); }
 float __cdecl log2f(float x) { return brickband_host.log2f(x); }

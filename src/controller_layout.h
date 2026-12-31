@@ -11,6 +11,8 @@ void SongTriggers(uint32_t user, uint8_t* triggers);
 
 // Before the guest starts: the runtime's song buttons and its strum on each fret only while a song runs.
 void InitializeControllerLayout();
+// Outside a song, a controller's left stick as the D-pad: `pad` is the guest's XINPUT_GAMEPAD, big-endian.
+void MenuStick(uint32_t user, uint8_t* pad);
 void NoteGuitarPoll(double now);
 
 }  // namespace lrb

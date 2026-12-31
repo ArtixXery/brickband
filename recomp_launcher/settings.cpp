@@ -3,6 +3,7 @@
 #include "settings.h"
 #include "character_import.h"
 #include "dlc.h"
+#include "launcher_log.h"
 #include "texts.h"
 
 #ifndef NOMINMAX
@@ -1229,6 +1230,20 @@ void Settings::FitFrameRate() {
   }
 }
 
+namespace {
+
+// By Steam's word, or by its GPU ("AMD Custom GPU 0405", 0932 on the OLED one), as the name comes through Proton.
+bool OnSteamDeck(const std::vector<GpuAdapter>& gpus) {
+  char value[8] = {};
+  if (GetEnvironmentVariableA("SteamDeck", value, sizeof(value)) == 1 && value[0] == '1') return true;
+  return std::any_of(gpus.begin(), gpus.end(), [](const GpuAdapter& gpu) {
+    return gpu.name.find("AMD Custom GPU 0405") != std::string::npos || gpu.name.find("AMD Custom GPU 0932") != std::string::npos ||
+           gpu.name.find("VANGOGH") != std::string::npos;
+  });
+}
+
+}  // namespace
+
 Settings LoadSettings(const std::filesystem::path& exe_dir) {
   Settings s;
   s.options_path = exe_dir / game::kOptionsFile;
@@ -1240,6 +1255,15 @@ Settings LoadSettings(const std::filesystem::path& exe_dir) {
   s.gpus = EnumerateGpus();
   s.primary_dpi = s.monitors.front().dpi;
   s.o = OptionsFromConfig(config, s.primary_dpi);
+  // The Steam Deck's first time (nothing chosen yet): a song takes its GPU nearly a whole frame at 1280x800, so the 3D
+  // scene is drawn smaller and enlarged by FSR 3.1. Afterwards the options are the player's.
+  std::error_code no_file;
+  if (OnSteamDeck(s.gpus) && !std::filesystem::exists(s.options_path, no_file)) {
+    s.o.upscaler = kUpscaleFsr3;
+    s.o.upscale_quality = kQualityQuality;
+    s.o.ambient_occlusion = 0;
+    Log("Steam Deck: FSR 3.1 Quality to start with");
+  }
   // A monitor that is not connected now (a TV) stays chosen: the page shows the primary for it
   // (CurrentMonitor), and the file keeps it unless another one is picked.
   s.window_sizes = WindowSizes(s.CurrentMonitor(), s.o.window);

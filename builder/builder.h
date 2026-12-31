@@ -15,7 +15,7 @@ struct Options {
   int jobs = 0;                   // compilers at once; 0: as many as the processor and the memory allow
 };
 
-enum class Stage { kTranslate, kCompile, kLink };
+enum class Stage { kUnpack, kTranslate, kCompile, kLink };
 using Progress = std::function<void(Stage stage, double fraction)>;  // of the whole build, 0 to 1
 
 // Whether the library beside the program is there, of this version and from this executable.

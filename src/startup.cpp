@@ -377,6 +377,21 @@ void EnsureDefaultConfig(const std::filesystem::path& config_path) {
   f << missing;
 }
 
+REXCVAR_DEFINE_BOOL(lrb_priority, true, "LRB",
+                    "The game gets the processor before the other programs, and Windows does not slow it to save power");
+
+void RaisePriority() {
+#ifdef _WIN32
+  if (!REXCVAR_GET(lrb_priority)) return;
+  const bool raised = SetPriorityClass(GetCurrentProcess(), ABOVE_NORMAL_PRIORITY_CLASS);
+  PROCESS_POWER_THROTTLING_STATE state{};
+  state.Version = PROCESS_POWER_THROTTLING_CURRENT_VERSION;
+  state.ControlMask = PROCESS_POWER_THROTTLING_EXECUTION_SPEED;  // controlled, and off
+  const bool full_speed = SetProcessInformation(GetCurrentProcess(), ProcessPowerThrottling, &state, sizeof(state));
+  REXLOG_INFO("[startup] priority above the other programs: {}; power saving off: {}", raised, full_speed);
+#endif
+}
+
 void LogConfigRepair() {
   if (g_config_repair.empty()) return;
   REXLOG_WARN("[startup] " GAME_CONFIG " had lines that do not read, now comments (the file as it was: " GAME_CONFIG

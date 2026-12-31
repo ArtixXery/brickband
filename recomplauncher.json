@@ -46,10 +46,13 @@
     "program": [
       "Brick Band Launcher.exe"
     ],
+    "args": [
+      "--launcher_play"
+    ],
     "env": {
       "LRB_PROFILES_DIR": "{data}/profile_store"
     },
-    "opens": "launcher"
+    "opens": "game"
   },
   "config": [
     {
@@ -360,7 +363,7 @@
       }
     },
     "minimum": {
-      "os": "Windows 10 or 11, 64-bit",
+      "os": "Windows 10 or 11, 64-bit, or a Steam Deck (through Proton)",
       "gpu": "A graphics card with up-to-date drivers that support Vulkan 1.3"
     }
   }

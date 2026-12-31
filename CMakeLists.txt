@@ -68,6 +68,7 @@ set(LRB_SOURCES
     src/native_x_renderer_lrb.cpp
     src/options.cpp
     src/pad_relay.cpp
+    src/pause_log.cpp
     src/screen_effects.cpp
     src/screen_fx.cpp
     src/song_key.cpp
@@ -123,12 +124,19 @@ if(WIN32)
         SDK_DIR "${REXSDK_DIR}"
         INCLUDE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/src" "${CMAKE_CURRENT_SOURCE_DIR}/res"
         DEFAULT_GAME_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/assets")
+    set(PACK_SOURCES builder/pack.cpp builder/lzma/LzmaDec.c builder/lzma/Lzma2Dec.c builder/lzma/Bra86.c)
     # Its first run builds the game's library (builder/).
-    target_sources(lrb_launcher PRIVATE builder/builder.cpp)
+    target_sources(lrb_launcher PRIVATE builder/builder.cpp ${PACK_SOURCES})
+    # Small rather than fast: it draws a few menus.
+    target_compile_options(lrb_launcher PRIVATE $<$<CONFIG:Release>:-Oz>)
     target_include_directories(lrb_launcher PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     # The game reads which of the launchers' profiles it runs with (src/startup.cpp, ConfigureProfile).
     recomp_launcher_add_profiles(lrb SDK_DIR "${REXSDK_DIR}")
 endif()
+
+# The shaders seen while playing, by their hashes (docs/native-x-renderer.md), beside the executable.
+add_custom_command(TARGET lrb POST_BUILD COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+    "${CMAKE_CURRENT_SOURCE_DIR}/res/575207F0.pipelines.list" "$<TARGET_FILE_DIR:lrb>" VERBATIM)
 
 # Windows resources: file properties (res/version.h) and the icon, res/icon.ico, when it exists. The
 # executable's first icon is also the one SDL and the launcher use for their windows.
@@ -145,7 +153,7 @@ endif()
 # The kit beside the program: what turns the player's disc into lrb_game.dll (gamekit/README.md). The compiler is the one
 # this project is built with; brickband-build.exe runs it, as the launcher does.
 if(WIN32)
-    add_executable(brickband_build builder/main.cpp builder/builder.cpp recomp_launcher/install.cpp recomp_launcher/iso.cpp)
+    add_executable(brickband_build builder/main.cpp builder/builder.cpp ${PACK_SOURCES} recomp_launcher/install.cpp recomp_launcher/iso.cpp)
     target_include_directories(brickband_build PRIVATE launcher recomp_launcher src res "${CMAKE_CURRENT_SOURCE_DIR}")
     target_compile_definitions(brickband_build PRIVATE UNICODE _UNICODE NOMINMAX)
     target_link_libraries(brickband_build PRIVATE shell32 ole32)

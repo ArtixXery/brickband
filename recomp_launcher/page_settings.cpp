@@ -519,7 +519,7 @@ void App::SettingsPage(const ImRect& rect) {
       push(std::move(row));
     }
     group(t_.group_smoothness);
-    // The frame rate: the rates the monitor reaches; those above 60 are experimental.
+    // The frame rate: the rates the monitor reaches.
     if (*game::kFrameRateCvar) {
       const Monitor& monitor = settings_.CurrentMonitor();
       std::vector<game::FrameRate> rates = FrameRates(monitor, o.any_frame_rate);
@@ -531,7 +531,7 @@ void App::SettingsPage(const ImRect& rect) {
       for (size_t i = 0; i < rates.size(); ++i) {
         row.values.push_back(rates[i].fps == 0 ? std::string(t_.framerate_unlimited)
                                                : std::to_string(rates[i].fps) + " FPS");
-        row.tags.push_back(rates[i].fps > 60 ? t_.experimental : std::string());
+        row.tags.push_back(std::string());
         row.tag_accent.push_back(false);
         if (rates[i].value == o.frame_rate) row.index = int(i);
       }

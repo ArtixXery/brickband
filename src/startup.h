@@ -29,6 +29,9 @@ void ConfigureProfile(const std::filesystem::path& user_data_root);
 void EnsureDefaultConfig(const std::filesystem::path& config_path);
 void LogConfigRepair();
 
+// The game before the other programs for the processor, and never slowed to save power (lrb_priority).
+void RaisePriority();
+
 // Checks that game_root holds the executable (GAME_XEX) the code was recompiled from. Missing file: error
 // message, returns false (quit). Different version: warning, the user decides whether to go on.
 bool CheckGameFiles(const std::filesystem::path& game_root);

@@ -20,3 +20,8 @@ program, which sets them (`src/game_library.cpp`). What the game's code asks of 
 
 **Versions.** Both carry the kit's id, a hash of everything the library depends on. When they differ, or the executable is
 another one, the library is made again (`lrb_game.txt` beside it says what it was made from).
+
+## In a release
+
+The kit and the program travel in `brickband.pack` (`builder/pack.h`, `scripts/package.py`): one LZMA2 stream, 68 MB where a zip made 126.
+The launcher or `brickband-build.exe` opens it before building, in some 3 seconds and 320 MB of memory, checks every file and removes it.

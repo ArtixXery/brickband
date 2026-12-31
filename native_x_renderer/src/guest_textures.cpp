@@ -2,6 +2,7 @@
 
 #include "guest_textures.h"
 
+#include "activity.h"  // Brick Band
 #include "guest_memory.h"
 #include "spirv_patch.h"
 #include "targets.h"
@@ -966,6 +967,7 @@ bool GuestTextures::LoadFromMemory(HostTexture& host_texture, bool load_base, bo
     }
   });
   ++stats_.loads;
+  Count(g_activity.textures);  // Brick Band
   stats_.loaded_bytes += host_buffer_size;
   return true;
 }

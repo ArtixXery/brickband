@@ -677,7 +677,8 @@ void App::FrameContents(ImVec2 size) {
   TextSheetWindow(size);
   ConfirmWindow(size);
   // Not while a profile dialog waits (its first frame, before its popup takes the input).
-  // For a test: Play pressed once, as soon as there is a page to press it on.
+  // Straight to the game (recomplauncher.json: RecompLauncher's Play is the only one to press; and the tests): Play pressed
+  // once, as soon as there is a page to press it on. This window comes back when the game ends, with the settings.
   static bool play_asked = std::wstring(GetCommandLineW()).find(L"--launcher_play") != std::wstring::npos;
   if (play_asked && !installing_ && profile_dialog_ == ProfileDialog::kNone) {
     play_asked = false;

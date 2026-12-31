@@ -6,6 +6,7 @@
 // between, while the note highway goes on at the full rate. Read as 0, the stage is drawn in every frame.
 
 #include "fps_counter.h"
+#include "pause_log.h"
 
 #include <rex/cvar.h>
 #include <rex/hook.h>
@@ -32,6 +33,7 @@ REX_EXTERN(__imp__sub_82369830);
 REX_HOOK_RAW(sub_82369830) {
   __imp__sub_82369830(ctx, base);
   lrb::CountFrame();
+  lrb::WatchForPauses();
   if (!REXCVAR_GET(lrb_log_fps)) return;
   using Clock = std::chrono::steady_clock;
   static Clock::time_point start = Clock::now();  // the game's main thread only

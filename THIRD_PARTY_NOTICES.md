@@ -93,3 +93,5 @@ components and rebuild `rexruntime.dll` with the instructions in `README.md`.
 What compiles the game on the player's computer ([gamekit](gamekit/README.md)): Clang and LLD of the LLVM Project (Apache 2.0 with
 LLVM Exceptions, `kit/licenses/llvm.txt`), the ReXGlue SDK's `rexglue.exe` and headers (`kit/licenses/rexglue-sdk.txt`) and SIMDe
 (MIT, `kit/licenses/simde.txt`). The release also has Microsoft's Visual C++ runtime DLLs, redistributed under Visual Studio's license.
+
+**LZMA2 decoder** of 7-Zip 26.07, by Igor Pavlov: public domain (`builder/lzma/`). It opens `brickband.pack`.

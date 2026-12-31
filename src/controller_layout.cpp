@@ -10,6 +10,9 @@
 
 #include "controller_layout.h"
 
+#include "game_menus.h"
+
+#include <rex/cvar.h>
 #include <rex/hook.h>
 #include <rex/input/input_system.h>
 #include <rex/input/tap_strum.h>
@@ -26,6 +29,8 @@
 #include <cstdint>
 #include <cstring>
 #include <string_view>
+
+REXCVAR_DEFINE_BOOL(lrb_log_whammy, false, "LRB", "For tests: write the whammy bar the game is given to the log");
 
 namespace {
 
@@ -84,10 +89,21 @@ std::string_view SymbolText(const uint8_t* base, uint32_t symbol) {
   return std::string_view(text, strnlen(text, 32));
 }
 
-bool InSong() {
+bool SongMoves() {
   const int64_t moved = g_song_moved.load(std::memory_order_relaxed);
   return moved != 0 && Clock::now().time_since_epoch().count() - moved <
                            std::chrono::duration_cast<Clock::duration>(std::chrono::milliseconds(250)).count();
+}
+
+// Whether a controller has its song's buttons now. The song's time still moves on the score and on the choice of what to
+// play next, which come over the stage: there the menus' buttons are back.
+bool InSong() {
+  const bool song = SongMoves() && !lrb::SongIsOver();
+  static std::atomic<bool> logged{false};
+  if (logged.exchange(song, std::memory_order_relaxed) != song) {
+    REXLOG_INFO("[controller layout] the song's buttons {} on {}", song ? "on" : "off", lrb::CurrentScreen());
+  }
+  return song;
 }
 
 }  // namespace
@@ -145,8 +161,9 @@ REX_HOOK_RAW(sub_821DA4C0) {
 }
 
 // [[midasm_hook]] 0x826F8628 (sub_826F85E8, JoypadGuitarController's whammy bar: r3 the pad's JoypadData, f13 its left
-// stick's Y, which the game then takes if above 0): the stick pushed furthest from its centre, past a sixth of the way
-// (a stick's drift), from 0 to 1.
+// stick's Y): the stick pushed furthest from its centre, past a sixth of the way (a stick's drift). From 0 at rest to -1 all
+// the way: this game takes the lower of it and 0, and makes a real guitar's bar, -1 to 1, (bar + 1) * -0.5
+// (sub_826F9698). Rock Band 2's goes up instead, and with its sign the bar never did anything here.
 void LRBJoypadWhammyHook(PPCRegister& r3, PPCRegister& f13) {
   const uint8_t* base = GuestBase();
   if (!base || r3.u32 == 0) return;
@@ -157,7 +174,13 @@ void LRBJoypadWhammyHook(PPCRegister& r3, PPCRegister& f13) {
     if (std::isfinite(x) && std::isfinite(y)) push = std::max(push, std::sqrt(x * x + y * y));
   }
   constexpr double kDeadZone = 0.16;
-  f13.f64 = std::clamp((std::min(push, 1.0) - kDeadZone) / (1.0 - kDeadZone), 0.0, 1.0);
+  f13.f64 = -std::clamp((std::min(push, 1.0) - kDeadZone) / (1.0 - kDeadZone), 0.0, 1.0);
+  if (REXCVAR_GET(lrb_log_whammy)) {
+    static double last = -1.0;
+    static int64_t calls = 0;
+    ++calls;
+    if (std::abs(f13.f64 - last) > 0.2) REXLOG_INFO("[whammy] {:.2f} after {} readings", last = f13.f64, calls);
+  }
 }
 
 // [[midasm_hook]] 0x826F8308 (sub_826F81F8, JoypadGuitarController's fret pressed: r5, whether the swing is a strum). The
@@ -170,6 +193,20 @@ namespace lrb {
 void SongTriggers(uint32_t user, uint8_t* triggers) {
   if ((triggers[0] | triggers[1]) == 0 || !InSong() || !rex::input::PlaysGh3Layout(user)) return;
   for (int i = 0; i < 2; ++i) triggers[i] = triggers[i] != 0;
+}
+
+void MenuStick(uint32_t user, uint8_t* pad) {
+  // The game believes a controller is a guitar, and moves a guitar through its menus with the strum bar alone, the D-pad.
+  const rex::input::DeviceInfo device = rex::input::GetActiveDevice(user);
+  const bool controller = device.id != rex::input::DeviceId::kInvalid && !device.synthetic && device.subtype == 1;
+  if ((!controller && !rex::input::PlaysGh3Layout(user)) || InSong()) return;
+  constexpr uint8_t kDpad = 0x0F;  // up, down, left, right, in the buttons' low byte
+  auto axis = [pad](int at) { return int(int16_t(uint16_t(pad[at] << 8 | pad[at + 1]))); };
+  const int x = axis(4), y = axis(6);  // after the buttons and the triggers
+  constexpr int kPushed = 18000;
+  if (std::max(std::abs(x), std::abs(y)) < kPushed) return;
+  if (!(pad[1] & kDpad)) pad[1] |= std::abs(y) >= std::abs(x) ? (y > 0 ? 0x01 : 0x02) : (x < 0 ? 0x04 : 0x08);
+  std::memset(pad + 4, 0, 4);
 }
 
 void InitializeControllerLayout() { rex::input::SetTapGateFunction(InSong); }

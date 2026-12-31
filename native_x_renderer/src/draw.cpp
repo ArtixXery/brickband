@@ -2,6 +2,7 @@
 
 #include "draw.h"
 
+#include "activity.h"  // Brick Band
 #include "device.h"
 #include "glsl.h"
 #include "guest_memory.h"
@@ -937,6 +938,7 @@ bool DrawPath::DrawInternal(const StateTracker::Program& vertex_program, const S
                              pixel_modification_value, state});
     }
     ++pipelines_unsaved_;
+    Count(g_activity.pipelines);  // Brick Band
     frames_since_created_ = 0;
   }
   if (!pipeline) {
@@ -954,6 +956,7 @@ bool DrawPath::DrawInternal(const StateTracker::Program& vertex_program, const S
     double ms = std::chrono::duration<double, std::milli>(waited_for()).count();
     ++stats_.waited;
     stats_.waited_ms += ms;
+    CountMs(g_activity.shaders_us, ms);  // Brick Band
     stats_.max_waited_ms = std::max(stats_.max_waited_ms, ms);
     // A wait the player feels (D126): which pass it was.
     if (ms >= kLongPipelineWaitMs) {
@@ -1619,6 +1622,7 @@ void DrawPath::KeepMotionDraw(rg::SpirvShader& vertex_shader, uint64_t vertex_mo
   if (created) {
     // In DiligentCore's pipeline cache with the others (D42); not in the stored records.
     ++pipelines_unsaved_;
+    Count(g_activity.pipelines);  // Brick Band
     frames_since_created_ = 0;
   }
   if (!pipeline || !pipelines_->Ready(*pipeline)) return;
@@ -1760,7 +1764,8 @@ IPipelineState* DrawPath::ChoosePipeline(Pipeline& pipeline, const PipelineState
       variant->failed = true;
       return pipeline.pso;
     }
-    ++pipelines_unsaved_;  // kept in the pipeline cache with the others (D42)
+    ++pipelines_unsaved_;
+    Count(g_activity.pipelines);  // Brick Band  // kept in the pipeline cache with the others (D42)
   }
   if (!pipelines_->VariantReady(*variant)) return pipeline.pso;
   ++stats_.specialized;

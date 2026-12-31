@@ -106,7 +106,7 @@ int wmain(int argc, wchar_t** argv) {
         const int percent = int(fraction * 100);
         if (percent == last) return;
         last = percent;
-        const char* names[] = {"Translating the game", "Compiling the game", "Joining it"};
+        const char* names[] = {"Unpacking Brick Band", "Translating the game", "Compiling the game", "Joining it"};
         std::printf("progress %.2f %s\n", fraction, names[int(stage)]);
         std::fflush(stdout);
       },

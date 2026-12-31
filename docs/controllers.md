@@ -26,3 +26,11 @@ game reads a guitar's trigger travel as its pickup selector, so LT and RT opened
 them pressed or not, with no travel (`SongTriggers`).
 
 **Off.** `gamepad_guitar_layout = "guitar"`, `keyboard_guitar_layout = "guitar"`.
+
+**The whammy bar's sign (1.1.1).** This game reads the bar from 0 at rest to -1 all the way: a real guitar's axis, -1 to 1, becomes
+`(bar + 1) * -0.5` (`sub_826F9698`), and both controllers' functions return the lower of it and 0. The hook gave 0 to 1, as Rock Band 2 wants, so
+until 1.1.1 a controller's sticks did nothing.
+
+**Menus (1.1.1).** The game moves a guitar through its menus with the D-pad alone, and believes a controller is one. Outside a song the left stick
+is the D-pad (`lrb::MenuStick`). The song's buttons end with the song: its time still moves on the score and on the choice of what to play next
+(`lrb::SongIsOver`).

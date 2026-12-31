@@ -120,8 +120,7 @@ inline constexpr bool kAmbientOcclusion = kHasNativeXRenderer;
 
 // The Graphics page's frame rate row: kFrameRateCvar's choices (game_types.h's FrameRate) and the value without the
 // key. Here src/framerate.cpp's lrb_frame_rate, the frame rate itself: 60 as on the console, above it the emulated
-// vblank's rate (src/options.cpp), which the game follows at its own speed. A rate above 60 is offered only where the
-// monitor reaches it, and marked experimental.
+// vblank's rate (src/options.cpp), which the game follows at its own speed.
 inline constexpr const char* kFrameRateCvar = GAME_FRAME_RATE_CVAR;
 inline constexpr bool kFrameRateIsBool = false;
 inline constexpr std::array<FrameRate, 5> kFrameRates{{{60, 60}, {120, 120}, {144, 144}, {165, 165}, {240, 240}}};
@@ -202,7 +201,7 @@ inline constexpr DlcSavedGames kDlcSavedGames{.title_ids = kRockBandExportTitles
 // --native_x_renderer_prepare_pipelines ("Compiling shaders") when the executable, the list (<TITLEID>.pipelines.list
 // beside it) or the graphics driver changed. On once the game's NativeXRenderer profile names its shader files
 // (Profile::title_id, shader_files) and a list was made from its stored pipelines (integrating-a-game.md).
-inline constexpr bool kHasPipelineList = false;
+inline constexpr bool kHasPipelineList = true;
 
 // --- The keyboard ---
 
