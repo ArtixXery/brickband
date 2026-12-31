@@ -16,6 +16,13 @@ console's 60 steps a second: what hangs and sways (`sub_82193CB0`: hair, banners
 steps so that it moves in every frame; the camera shake (`sub_8242A160`); and the menus' button legend (`sub_82270838`). Measured
 at 240 FPS: a quarter of the calls take a step, 240 steps a second for 4 of them and 540 for the legend's 9 slots, as at 60.
 
+**In step with the display (V-Sync).** The game's vertical blank follows the display's (`vblank_follows_display`, in the SDK).
+Windows reports one late now and then, a few times a minute on a busy desktop. Up to 1.1.1 the game waited for it, up to three
+refreshes, and then left the display's rhythm for a second: a small stutter in the note highway, more often the faster the
+display. Now a late one is reckoned from the last one reported, and the game stays in step. With one held back 15 ms every
+2 s, at 120 FPS: frames more than 1 ms from their place 16.8 % before, 0.7 % after. The log counts them
+(`[vblank] N ... came late`).
+
 **Measuring.** `--lrb_log_fps=true` logs `[fps] game N, stage N` every 5 seconds.
 
 **The counter.** Settings > Display, or `lrb_fps_counter = "fps"` or `"full"` and `lrb_fps_corner` (`src/fps_counter.cpp`): the game's own
