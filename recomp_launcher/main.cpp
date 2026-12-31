@@ -45,6 +45,7 @@
 #include <initializer_list>
 #include <string>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include "app.h"
@@ -356,36 +357,59 @@ bool GamepadHeld() {
   return false;
 }
 
-// The game's own log of its pauses and songs (src/pause_log.cpp) copied here when it ends: a report often comes with
-// this log alone.
-void LogGamePauses(const std::filesystem::path& exe_dir) {
+// One of the game's logs without what no report needs: Vulkan's layers and extensions, the renderer's memory pages.
+std::vector<std::string> ReadGameLog(const std::filesystem::path& path) {
+  std::ifstream file(path);
+  std::vector<std::string> lines;
+  for (std::string line; std::getline(file, line);) {
+    if (line.size() < 25 || line[0] != '[' || line[24] != ']') continue;  // the lists below a line
+    if (line.find("Vulkan Info (") != std::string::npos || line.find("MemoryManager") != std::string::npos ||
+        line.find("] * VK_") != std::string::npos || line.find("new resolve target") != std::string::npos) {
+      continue;
+    }
+    if (!line.empty() && line.back() == '\r') line.pop_back();
+    lines.push_back(line.substr(12, 12) + line.substr(25, 500));  // the time, without the day
+  }
+  return lines;
+}
+
+// The game's log copied into this one, which a player's report may be all that carries: the last session's (its start
+// and its end when long) and, when no song was played in it, the songs and pauses of the last session that had one.
+void LogGame(const std::filesystem::path& exe_dir) {
   std::error_code ec;
-  std::filesystem::path newest;
-  std::filesystem::file_time_type when{};
+  std::vector<std::pair<std::filesystem::file_time_type, std::filesystem::path>> logs;
   for (const auto& entry : std::filesystem::directory_iterator(exe_dir / L"logs", ec)) {
     const std::wstring name = entry.path().filename().wstring();
-    if (!name.starts_with(L"lrb_") || !name.ends_with(L".log")) continue;
-    if (const auto written = entry.last_write_time(ec); newest.empty() || written > when) newest = entry.path(), when = written;
+    if (name.starts_with(L"lrb_") && name.ends_with(L".log")) logs.emplace_back(entry.last_write_time(ec), entry.path());
   }
-  if (newest.empty()) return;
-  std::ifstream file(newest);
-  std::vector<std::string> lines;
-  std::string about;
-  for (std::string line; std::getline(file, line);) {
-    const size_t text = line.find("[t");
-    if (text == std::string::npos || line.size() < 24) continue;
-    const std::string time = line.substr(12, 12);
-    for (const char* mark : {"[pause] ", "[song] "}) {
-      if (const size_t at = line.find(mark); at != std::string::npos && line.find("splash_") == std::string::npos) {
-        lines.push_back(time + " " + line.substr(at));
+  std::sort(logs.rbegin(), logs.rend());
+  constexpr size_t kStart = 120, kEnd = 400, kSongs = 80, kSessions = 6;
+  const auto song = [](const std::string& line) { return line.find("[song] ") != std::string::npos; };
+  for (size_t n = 0; n < logs.size() && n < kSessions; ++n) {
+    std::vector<std::string> lines = ReadGameLog(logs[n].second);
+    const bool played = std::any_of(lines.begin(), lines.end(), song);
+    const std::string name = launcher::LogText(logs[n].second.filename().wstring());
+    if (n == 0) {
+      launcher::Log("the game's log, %s, %zu lines:", name.c_str(), lines.size());
+      for (size_t i = 0; i < lines.size(); ++i) {
+        if (i == kStart && lines.size() > kStart + kEnd) {
+          launcher::Log("  ... %zu lines left out", lines.size() - kStart - kEnd);
+          i = lines.size() - kEnd;
+        }
+        launcher::Log("  %s", lines[i].c_str());
+      }
+    } else if (played) {
+      std::erase_if(lines, [&](const std::string& line) {
+        return !song(line) && line.find("[pause] ") == std::string::npos && line.find("[vblank] ") == std::string::npos &&
+               line.find("] antialiasing: ") == std::string::npos;
+      });
+      launcher::Log("the last session with a song, %s: its songs and pauses:", name.c_str());
+      for (size_t i = lines.size() > kSongs ? lines.size() - kSongs : 0; i < lines.size(); ++i) {
+        launcher::Log("  %s", lines[i].c_str());
       }
     }
-    if (const size_t at = line.find("[native_x_renderer] antialiasing: "); at != std::string::npos) about = line.substr(at + 20, 120);
+    if (played) break;
   }
-  constexpr size_t kMost = 60;
-  launcher::Log("the game's log, %s: %zu lines of songs and pauses; %s", launcher::LogText(newest.filename().wstring()).c_str(),
-                lines.size(), about.c_str());
-  for (size_t i = lines.size() > kMost ? lines.size() - kMost : 0; i < lines.size(); ++i) launcher::Log("  %s", lines[i].c_str());
 }
 
 const char* FocusText(SDL_Window* window) {
@@ -609,7 +633,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
         launcher::Log("the game exited (code 0x%08X) after %.1f s", exit_code,
                       double(SDL_GetTicks() - game_started_at) / 1000.0);
         game.Close();
-        LogGamePauses(exe_dir);
+        LogGame(exe_dir);
         launcher::StopPadRelay();
         if (!launcher::RelaysPads()) {
           launcher::ChooseGameInputReports();

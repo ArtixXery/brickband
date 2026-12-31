@@ -46,13 +46,10 @@
     "program": [
       "Brick Band Launcher.exe"
     ],
-    "args": [
-      "--launcher_play"
-    ],
     "env": {
       "LRB_PROFILES_DIR": "{data}/profile_store"
     },
-    "opens": "game"
+    "opens": "launcher"
   },
   "config": [
     {
@@ -176,18 +173,21 @@
         {
           "label": "On",
           "set": {
-            "native_x_renderer_present_mode": "\"vsync\""
+            "native_x_renderer_present_mode": "\"vsync\"",
+            "vblank_follows_display": "true"
           }
         },
         {
           "label": "Off",
           "set": {
-            "native_x_renderer_present_mode": "\"immediate\""
+            "native_x_renderer_present_mode": "\"immediate\"",
+            "vblank_follows_display": "false"
           }
         }
       ],
       "defaults": {
-        "native_x_renderer_present_mode": "\"vsync\""
+        "native_x_renderer_present_mode": "\"vsync\"",
+        "vblank_follows_display": "true"
       }
     },
     {
