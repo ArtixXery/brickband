@@ -129,6 +129,8 @@ void LoadLauncherOptions(const std::filesystem::path& options_path,
     const int32_t frame_rate = rex::cvar::Query<int32_t>(GAME_FRAME_RATE_CVAR);
     double rate = frame_rate;
 #ifdef _WIN32
+    // V-Sync off on a display that keeps its own rate: the game follows it even so (docs/frame-rate.md).
+    rex::cvar::SetFlagByName("vblank_follows_fixed_display", "true");
     if (frame_rate > 60 && !rex::cvar::Query<bool>("vblank_follows_display")) {
       double display = DisplayRefresh(rex::cvar::Query<int32_t>("monitor"));
       if (display > 0.0 && std::abs(display - frame_rate) <= frame_rate * 0.02) {

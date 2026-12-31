@@ -23,6 +23,13 @@ display. Now a late one is reckoned from the last one reported, and the game sta
 2 s, at 120 FPS: frames more than 1 ms from their place 16.8 % before, 0.7 % after. The log counts them
 (`[vblank] N ... came late`).
 
+**V-Sync off.** The game ran on a timer 0.25 % under the display's rate, right for a display that follows its frames (G-Sync,
+FreeSync). One that keeps its own rate was crossed every few seconds, and frames were dropped or shown twice in runs: the
+note highway juddered while everything measured even. The display is now measured for about 5 s (at the start, 20 s in, and when the
+window changes) and followed when it keeps its own rate, with V-Sync still off (`vblank_follows_fixed_display`, in the SDK).
+Frames off their refresh on a 240 Hz display: 14.3 % to 1.0 % at 240 FPS, 6.3 % to 1.0 % at 120. Not under Wine. The log says
+which it was (`[vblank] V-Sync off: ...`).
+
 **Measuring.** `--lrb_log_fps=true` logs `[fps] game N, stage N` every 5 seconds.
 
 **The counter.** Settings > Display, or `lrb_fps_counter = "fps"` or `"full"` and `lrb_fps_corner` (`src/fps_counter.cpp`): the game's own
