@@ -5,6 +5,7 @@
 // sub_82369830 what to draw in a frame; with a rate set, the stage is drawn once every 120 / fps half frames and held in
 // between, while the note highway goes on at the full rate. Read as 0, the stage is drawn in every frame.
 
+#include "achievements.h"
 #include "fps_counter.h"
 #include "pause_log.h"
 
@@ -34,6 +35,7 @@ REX_HOOK_RAW(sub_82369830) {
   __imp__sub_82369830(ctx, base);
   lrb::CountFrame();
   lrb::WatchForPauses();
+  lrb::AchievementsFrame();
   if (!REXCVAR_GET(lrb_log_fps)) return;
   using Clock = std::chrono::steady_clock;
   static Clock::time_point start = Clock::now();  // the game's main thread only

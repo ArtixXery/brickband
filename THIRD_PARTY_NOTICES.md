@@ -21,6 +21,14 @@ and NGX (NVIDIA RTX SDKs License; `nvngx_dlss.dll` is shipped only when the game
 
 NVIDIA and DLSS are trademarks or registered trademarks of NVIDIA Corporation in the U.S. and other countries.
 
+## Recomp Achievements
+
+The game reports its achievements to RecompLauncher with
+[Recomp Achievements](https://github.com/elripalda/RecompAchievements) (`thirdparty/recomp-achievements/`, commit `ff85149`,
+without its tests and the parts for RetroAchievements), Copyright (c) 2026 Ripalda, Recomp Achievements License 1.1
+(`thirdparty/recomp-achievements/LICENSE`). It includes rcheevos (Copyright RetroAchievements.org, MIT) and cJSON
+(Copyright (c) 2009-2017 Dave Gamble and cJSON contributors, MIT), with their licenses in its `sdk/third_party/`.
+
 ## Brick Band Launcher
 
 The launcher (`recomp_launcher/`, from RecompLauncher, and this game's `launcher/`) uses SDL 3, Dear ImGui,

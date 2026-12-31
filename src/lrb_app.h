@@ -11,6 +11,7 @@
 #include <rex/system/kernel_state.h>
 #include <rex/system/xthread.h>
 #include <rex/ui/imgui_dialog.h>
+#include <rex/ui/overlay/achievement_notification.h>
 
 #include <native_x_renderer/native_x_renderer.h>
 
@@ -18,6 +19,7 @@
 #include <memory>
 #include <string>
 
+#include "achievements.h"
 #include "controller_layout.h"
 #include "crash_report.h"
 #include "fps_counter.h"
@@ -136,6 +138,14 @@ class LrbApp : public rex::ReXApp {
   void OnShutdown() override {
     fps_counter_.reset();
     menu_bars_.reset();
+  }
+
+  // RecompLauncher's achievements (src/achievements.cpp).
+  void OnPreLaunchModule() override {
+    if (runtime()) lrb::ReportAchievements(runtime()->kernel_state());
+  }
+  std::unique_ptr<rex::ui::AchievementNotificationDialog> CreateAchievementNotificationDialog() override {
+    return lrb::QuietWithLauncher(imgui_drawer(), rex::ReXApp::CreateAchievementNotificationDialog());
   }
 
   // On exit, log whether the game asked to launch another executable.

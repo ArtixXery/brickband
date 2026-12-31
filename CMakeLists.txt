@@ -57,6 +57,7 @@ set(LRB_SOURCES
     src/ark.cpp
     src/audio_barrier.cpp
     src/controller_layout.cpp
+    src/achievements.cpp
     src/fps_counter.cpp
     src/crash_report.cpp
     src/framerate.cpp
@@ -84,6 +85,9 @@ endif()
 
 target_include_directories(lrb PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_link_libraries(lrb PRIVATE rex::runtime)
+# The achievements reported to RecompLauncher (src/achievements.cpp).
+add_subdirectory(thirdparty/recomp-achievements/sdk EXCLUDE_FROM_ALL)
+target_link_libraries(lrb PRIVATE rl_achievements)
 if(WIN32)
     target_sources(lrb PRIVATE res/utf8.manifest)
 endif()
