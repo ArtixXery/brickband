@@ -1,13 +1,14 @@
 // Written by scripts/make_bridge.py: do not edit.
 // The program's side of the bridge (src/game_library.cpp includes it).
 
-constexpr char kKit[] = "d917901c718027a1";
+constexpr char kKit[] = "dea78abcc4c29014";
 PPCFunc* original_82160DB8 = nullptr;
 PPCFunc* original_82193CB0 = nullptr;
 PPCFunc* original_821DA4C0 = nullptr;
 PPCFunc* original_8221C410 = nullptr;
 PPCFunc* original_82270838 = nullptr;
 PPCFunc* original_82306428 = nullptr;
+PPCFunc* original_82325DF8 = nullptr;
 PPCFunc* original_82369830 = nullptr;
 PPCFunc* original_823CC180 = nullptr;
 PPCFunc* original_82443E30 = nullptr;
@@ -69,6 +70,8 @@ REX_EXTERN(sub_82270838);
 extern "C" REX_FUNC(__imp__sub_82270838) { original_82270838(ctx, base); }
 REX_EXTERN(sub_82306428);
 extern "C" REX_FUNC(__imp__sub_82306428) { original_82306428(ctx, base); }
+REX_EXTERN(sub_82325DF8);
+extern "C" REX_FUNC(__imp__sub_82325DF8) { original_82325DF8(ctx, base); }
 REX_EXTERN(sub_82369830);
 extern "C" REX_FUNC(__imp__sub_82369830) { original_82369830(ctx, base); }
 REX_EXTERN(sub_823CC180);
@@ -182,6 +185,7 @@ const HookEntry kHooks[] = {
     {0x8221C410, &original_8221C410, sub_8221C410},
     {0x82270838, &original_82270838, sub_82270838},
     {0x82306428, &original_82306428, sub_82306428},
+    {0x82325DF8, &original_82325DF8, sub_82325DF8},
     {0x82369830, &original_82369830, sub_82369830},
     {0x823CC180, &original_823CC180, sub_823CC180},
     {0x82443E30, &original_82443E30, sub_82443E30},

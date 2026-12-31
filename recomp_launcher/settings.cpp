@@ -1505,12 +1505,10 @@ bool SaveOptions(const Settings& s) {
     }
     f << "launcher_upscaling_quality = \"" << kUpscaleQualityNames[std::clamp(quality, 0, kUpscaleQualityCount - 1)]
       << "\"\n";
-    // NativeXRenderer's own antialiasing, or the temporal upscaler's mode (D47-D49, D116; the upscaling modes are
-    // experimental, D53).
+    // NativeXRenderer's own antialiasing, or the temporal upscaler's mode (D47-D49, D116).
     f << "# native_x_renderer_antialiasing: smaa, fxaa or off"
       << (game::kHasDlaa ? "; with FSR 3.1 or DLSS, their mode: fsr_native or dlaa (antialiasing\n"
-                           "# alone), fsr_quality / dlss_quality, _balanced, _performance, _ultra_performance\n"
-                           "# (experimental)"
+                           "# alone), fsr_quality / dlss_quality, _balanced, _performance, _ultra_performance"
                          : "")
       << ".\n";
     std::string native_aa = kNativeAntialiasingNames[std::clamp(o.native_aa, 0, kNativeAntialiasingCount - 1)];

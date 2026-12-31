@@ -25,6 +25,8 @@
 #include <windows.h>
 #endif
 
+#include <toml++/toml.hpp>
+
 #include "project.h"
 #include "profile_store.h"
 #include "song_key.h"
@@ -270,6 +272,46 @@ void ConfigureProfile(const std::filesystem::path& user_data_root) {
   }
 }
 
+static bool ReadsAsToml(const std::string& text) {
+  try {
+    (void)toml::parse(text);
+    return true;
+  } catch (const toml::parse_error&) {
+    return false;
+  }
+}
+
+static std::string g_config_repair;  // for the log, which starts after the settings are read
+
+// One mistake in lrb.toml (a quote missing, a setting twice) had the SDK leave out the whole file, with nothing in the
+// log: a controller was then no longer a guitar and the game asked for a microphone (a player's Steam Deck). The lines
+// that do not read are turned into comments, and the file as it was kept beside it.
+static void RepairConfig(const std::filesystem::path& config_path, std::string& text) {
+  if (ReadsAsToml(text)) return;
+  std::error_code error;
+  std::filesystem::path before = config_path;
+  before += ".bad";
+  std::filesystem::copy_file(config_path, before, std::filesystem::copy_options::overwrite_existing, error);
+  std::string repaired, left_out;
+  std::istringstream lines(text);
+  for (std::string line; std::getline(lines, line);) {
+    if (!line.empty() && line.back() == '\r') line.pop_back();
+    if (ReadsAsToml(repaired + line + '\n')) {
+      repaired += line + '\n';
+    } else {
+      repaired += "# Not understood: " + line + '\n';
+      left_out += (left_out.empty() ? "" : " | ") + line;
+    }
+  }
+  if (!ReadsAsToml(repaired)) {  // not even its comments (another encoding): the defaults
+    repaired.clear();
+    left_out = "all of it";
+  }
+  text = repaired;
+  std::ofstream(config_path, std::ios::binary) << text;
+  g_config_repair = left_out;
+}
+
 // Creates lrb.toml with the defaults, or appends to an existing one the settings (with their
 // comments) it does not mention, so that a setting added in a newer build takes effect without
 // deleting the user's file. A setting the file has, with any value, is left alone.
@@ -284,6 +326,7 @@ void EnsureDefaultConfig(const std::filesystem::path& config_path) {
     f << kDefaultConfig;
     return;
   }
+  RepairConfig(config_path, existing);
   auto has_key = [&existing](const std::string& key) {
     size_t pos = 0;
     while ((pos = existing.find(key, pos)) != std::string::npos) {
@@ -332,6 +375,12 @@ void EnsureDefaultConfig(const std::filesystem::path& config_path) {
     f << '\n';
   }
   f << missing;
+}
+
+void LogConfigRepair() {
+  if (g_config_repair.empty()) return;
+  REXLOG_WARN("[startup] " GAME_CONFIG " had lines that do not read, now comments (the file as it was: " GAME_CONFIG
+              ".bad): {}", g_config_repair);
 }
 
 bool CheckGameFiles(const std::filesystem::path& game_root) {

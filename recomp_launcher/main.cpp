@@ -50,6 +50,7 @@
 #include "controllers.h"
 #include "launcher_log.h"
 #include "launcher_version.h"
+#include "pad_relay.h"
 #include "ui/gfx.h"
 #include "ui/ui.h"
 
@@ -369,6 +370,21 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
   launcher::Log("%s %s, %s %s, Windows %s", launcher::game::kLauncherName, RECOMP_LAUNCHER_VERSION_STR,
                 launcher::game::kRecompExecutable, launcher::game::kVersion, WindowsVersion().c_str());
   launcher::Log("folder: %s", launcher::LogText(exe_dir.wstring()).c_str());
+  // Under Wine: which one, and Proton's folder (Steam and umu give it to the program).
+  if (HMODULE ntdll = GetModuleHandleW(L"ntdll.dll")) {
+    using Text = const char*(__cdecl*)();
+    auto version = reinterpret_cast<Text>(reinterpret_cast<void*>(GetProcAddress(ntdll, "wine_get_version")));
+    auto build = reinterpret_cast<Text>(reinterpret_cast<void*>(GetProcAddress(ntdll, "wine_get_build_id")));
+    if (version) {
+      std::string proton;
+      for (const char* name : {"PROTONPATH", "STEAM_COMPAT_TOOL_PATHS", "PROTON_VERSION"}) {
+        char text[1024];
+        const DWORD length = GetEnvironmentVariableA(name, text, sizeof(text));
+        if (length > 0 && length < sizeof(text)) proton += std::string(", ") + name + "=" + text;
+      }
+      launcher::Log("Wine %s (%s)%s", version(), build ? build() : "?", proton.c_str());
+    }
+  }
   if (std::wstring arguments = ForwardedArguments(); !arguments.empty()) {
     launcher::Log("arguments:%s", launcher::LogText(arguments).c_str());
   }
@@ -518,8 +534,14 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
         continue;
       }
       // The controllers are the game's while it runs (both reading a DualSense would also set its lights twice).
-      launcher::CloseControllers();
-      SDL_QuitSubSystem(SDL_INIT_GAMEPAD);
+      // Under Wine they stay here, and the game is given what they press (pad_relay.h).
+      const bool relay = launcher::RelaysPads();
+      if (relay) {
+        launcher::StartPadRelay();
+      } else {
+        launcher::CloseControllers();
+        SDL_QuitSubSystem(SDL_INIT_GAMEPAD);
+      }
       std::filesystem::path exe = exe_dir / launcher::game::kRecompExecutable;
       bool found = std::filesystem::exists(exe);
       if (!found) {
@@ -536,8 +558,11 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
         app.GameStarted();
       } else {
         launcher::Log("the game did not start");
-        launcher::ChooseGameInputReports();
-        SDL_InitSubSystem(SDL_INIT_GAMEPAD);
+        launcher::StopPadRelay();
+        if (!relay) {
+          launcher::ChooseGameInputReports();
+          SDL_InitSubSystem(SDL_INIT_GAMEPAD);
+        }
         launcher::OpenControllers();
         app.GameExited(0);
       }
@@ -550,8 +575,11 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
         launcher::Log("the game exited (code 0x%08X) after %.1f s", exit_code,
                       double(SDL_GetTicks() - game_started_at) / 1000.0);
         game.Close();
-        launcher::ChooseGameInputReports();
-        SDL_InitSubSystem(SDL_INIT_GAMEPAD);
+        launcher::StopPadRelay();
+        if (!launcher::RelaysPads()) {
+          launcher::ChooseGameInputReports();
+          SDL_InitSubSystem(SDL_INIT_GAMEPAD);
+        }
         launcher::OpenControllers();
         SDL_FlushEvents(SDL_EVENT_FIRST, SDL_EVENT_LAST);
         // The releases of the key or click that started the game went unseen (the launcher took no input since).
@@ -585,11 +613,12 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
         SDL_HideWindow(window);
         hidden = true;
       }
+      launcher::RelayPads();
       if (hidden) {
         // Nothing to draw: sleep until the game exits, answering Windows' messages meanwhile, and wake each minute
         // to write the playtime so far (App::GameTick).
         HANDLE process = game.handle();
-        MsgWaitForMultipleObjects(1, &process, FALSE, 60'000, QS_ALLINPUT);
+        MsgWaitForMultipleObjects(1, &process, FALSE, launcher::RelaysPads() ? 2 : 60'000, QS_ALLINPUT);
         SDL_PumpEvents();
         SDL_FlushEvents(SDL_EVENT_FIRST, SDL_EVENT_LAST);
         continue;

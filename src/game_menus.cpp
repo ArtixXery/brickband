@@ -253,6 +253,31 @@ bool ChangeMain(Node& file) {
   return true;
 }
 
+// The save keeps a language of its own, which won over the launcher's: a save made in English stayed in English. Once a
+// session, in the main menu, the game's own change of language to the launcher's; Options > Language still changes it
+// until the game closes.
+bool ChangeLanguage(Node& file) {
+  const char *name = nullptr, *other = nullptr;  // `other`: the American version, which the console's options never set
+  switch (rex::cvar::Query<int32_t>("user_language")) {
+    case 1: name = "eng", other = "usa"; break;
+    case 3: name = "deu"; break;
+    case 4: name = "fre", other = "usf"; break;
+    case 5: name = "esp", other = "use"; break;
+    case 6: name = "ita"; break;
+    default: return true;
+  }
+  Node* panel = Object(file, "main_menu_artwork");
+  Node* poll = Entry(panel, "poll");
+  if (!poll) return false;
+  std::string same = std::string("{== {profile_mgr get_language} ") + name + "}";
+  if (other) same = "{|| " + same + " {== {profile_mgr get_language} " + other + "}}";
+  Append(*poll, "{if {&& {! [brickband_language_set]} {! {ui in_transition}} {== {ui current_screen} main_screen}}"
+                " {do {set [brickband_language_set] TRUE}"
+                " {unless " + same + " {ui goto_screen loading_language_" + name + "_screen}}}}");
+  Append(*panel, "(brickband_language_set FALSE)");
+  return true;
+}
+
 struct Language {
   const char* file;
   const char* exit;  // in capitals, as the menus' rows
@@ -340,6 +365,11 @@ bool OnTitleScreen() {
 
 namespace lrb {
 
+std::string CurrentScreen() {
+  const uint8_t* base = GuestBase();
+  return base && Load32(base, kTransitionState) == 0 ? std::string(ScreenName(base)) : std::string();
+}
+
 void AddExitOption(const std::filesystem::path& game_data_root, const std::filesystem::path& cache_root) {
   if (!REXCVAR_GET(lrb_exit_option)) return;
   std::vector<ArkChange> changes;
@@ -357,7 +387,9 @@ void AddExitOption(const std::filesystem::path& game_data_root, const std::files
     }
   }
   if (!change("fusion/ui/gen/pause.dtb", ChangePause)) return;
-  if (!change("fusion/ui/main/gen/main_menu.dtb", ChangeMain)) return;
+  if (!change("fusion/ui/main/gen/main_menu.dtb", [](Node& file) { return ChangeMain(file) && ChangeLanguage(file); })) {
+    return;
+  }
 
   const std::filesystem::path overlay = cache_root / "menus";
   std::error_code ec;

@@ -3,6 +3,7 @@
 <p align="center">
   <a href="https://github.com/ArtixXery/brickband/releases/latest"><img alt="Download for Windows" src="https://img.shields.io/github/v/release/ArtixXery/brickband?style=for-the-badge&label=Download%20for%20Windows&color=d01012"></a>
   <a href="https://github.com/ArtixXery/brickband/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/ArtixXery/brickband/total?style=for-the-badge&label=Downloads&color=30363d"></a>
+  <a href="https://recomplauncher.com/game/brickband"><img alt="Steam Deck: compatible" src="https://img.shields.io/badge/Steam%20Deck-Compatible-2EA44F?style=for-the-badge&logo=steamdeck&logoColor=white"></a>
   <a href="https://ko-fi.com/artix04"><img alt="Buy me a coffee on Ko-fi" src="https://img.shields.io/badge/Ko--fi-Buy%20me%20a%20coffee-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white"></a>
 </p>
 
@@ -81,7 +82,7 @@ instead, choose **Guitar · Xbox 360** as the play style in **Controls**.
 - **Native graphics:** drawn with Vulkan at your screen's resolution, or above it, with SMAA or FXAA.
 - **Upscaling:** AMD FSR 3.1, NVIDIA DLSS and DLAA, FSR 1 and NIS, for 4K screens or modest cards.
 - **High frame rates:** from 60 to 240 FPS, the band and the stage in every frame.
-- **Wide screens:** the stage fills 21:9 screens; the note highway and the menus keep their shape.
+- **Wide screens:** the stage fills 21:9 and 16:10 screens; the note highway and the menus keep their shape.
 - **Ambient occlusion**, 16x texture filtering and [texture packs](docs/textures.md).
 - **A switch for each screen effect:** film grain, bloom, depth of field, color looks and trails.
 
@@ -96,6 +97,7 @@ instead, choose **Guitar · Xbox 360** as the play style in **Controls**.
 </p>
 
 **It feels at home on PC**
+- **Steam Deck:** fully compatible. It plays through Proton with the Deck's own controls, on its whole screen.
 - **Any controller** or the keyboard, besides the console's guitars.
 - **Profiles and achievements**, and a frame rate counter, simple or with a graph.
 - **Five languages:** English, French, German, Italian and Spanish.

@@ -25,7 +25,9 @@ void ConfigureProfile(const std::filesystem::path& user_data_root);
 
 // Writes config_path (lrb.toml) with the built-in defaults if it does not exist: the settings
 // this game needs must not depend on a file that can go missing.
+// A mistake in it costs only its own line, written to the log by LogConfigRepair once there is one.
 void EnsureDefaultConfig(const std::filesystem::path& config_path);
+void LogConfigRepair();
 
 // Checks that game_root holds the executable (GAME_XEX) the code was recompiled from. Missing file: error
 // message, returns false (quit). Different version: warning, the user decides whether to go on.

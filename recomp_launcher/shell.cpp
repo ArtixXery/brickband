@@ -254,6 +254,10 @@ void App::Header(const ImRect& rect) {
     if (state.pressed) {
       const uint32_t next = kLanguages[(current + 1) % std::size(kLanguages)].id;
       settings_.o.launcher_language = next;
+      // The game's too: a player who picks Spanish here expects it there (Settings > Game sets each on its own).
+      for (size_t i = 0; i < game::kLanguages.size(); ++i) {
+        if (game::kLanguages[i].id == next) settings_.o.language = int(i);
+      }
       SetLanguage(next);
       Changed();
     }

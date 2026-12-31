@@ -25,6 +25,7 @@
 #include "game_menus.h"
 #include "native_x_renderer_lrb.h"
 #include "options.h"
+#include "pad_relay_driver.h"
 #include "project.h"
 #include "startup.h"
 #include "widescreen.h"
@@ -47,6 +48,12 @@ class LrbApp : public rex::ReXApp {
     if (config.gpu_plugin.empty()) {
       config.gpu_plugin = "xenos";
     }
+    // On the Steam Deck the game finds no controller: the launcher's (src/pad_relay.h).
+    config.input_factory = [create = config.input_factory](bool tool_mode) {
+      auto input = create(tool_mode);
+      if (!tool_mode) lrb::AddPadRelay(input.get());
+      return input;
+    };
   }
 
   // Game files: without --game_data_root, assets/ next to LRBRecomp.exe or the repository's assets/. User data
@@ -68,6 +75,7 @@ class LrbApp : public rex::ReXApp {
     lrb::EnsureDefaultConfig(exe_dir / GAME_CONFIG);
     if (!rex::ReXApp::SetupEnvironment()) return false;
     lrb::InstallCrashReport(exe_dir / "logs");
+    lrb::LogConfigRepair();
     REXLOG_INFO("[startup] User data: {}", user_data_root().string());
     REXLOG_INFO("[startup] {}", native_x_renderer::Describe());
     if (!rex::cvar::Query<bool>("achievements_cache_only") && !native_x_renderer::ToolModeRequested() &&

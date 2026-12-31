@@ -2,9 +2,11 @@
 // keyboard and no window in front (scripts/game_shots.ps1).
 //
 // "13:start 4:a 4:down": wait 13 s from the game's first look at the controller, press Start for 0.12 s, wait 4 s...
+// "@main_screen": wait until the game is on that screen (each one it goes to is in the log).
 // Buttons: start back a b x y lb rb lt rt up down left right; several at once with "+" (lt+rt).
 
 #include "controller_layout.h"
+#include "game_menus.h"
 
 #include <rex/cvar.h>
 #include <rex/hook.h>
@@ -29,9 +31,10 @@ namespace {
 constexpr double kHeld = 0.12;
 
 struct Press {
-  double at;
+  double at;  // seconds after the step before
   uint32_t button;  // the pad's bits, and the triggers above them
   std::string name;
+  bool screen = false;  // a screen to wait for, `name`
 };
 
 constexpr uint32_t kLeftTrigger = 0x10000, kRightTrigger = 0x20000;
@@ -53,12 +56,14 @@ const std::vector<Press>& Script() {
   static const std::vector<Press> script = [] {
     std::vector<Press> out;
     std::istringstream in(REXCVAR_GET(lrb_test_input));
-    double at = 0;
     for (std::string step; in >> step;) {
+      if (step[0] == '@') {
+        out.push_back({0, 0, step.substr(1), true});
+        continue;
+      }
       const size_t colon = step.find(':');
       if (colon == std::string::npos) continue;
-      at += std::atof(step.substr(0, colon).c_str());
-      out.push_back({at, ButtonNamed(std::string_view(step).substr(colon + 1)), step.substr(colon + 1)});
+      out.push_back({std::atof(step.substr(0, colon).c_str()), ButtonNamed(std::string_view(step).substr(colon + 1)), step.substr(colon + 1)});
     }
     return out;
   }();
@@ -73,16 +78,31 @@ void PressScripted(PPCContext& ctx, uint8_t* base, uint32_t user, uint32_t state
   if (user != 0 || ctx.r3.u32 != 0 || Script().empty()) return;
   using Clock = std::chrono::steady_clock;
   static const Clock::time_point start = Clock::now();
+  static size_t next = 0;      // the step waited for
+  static double since = 0;     // when the one before began
+  static const Press* held = nullptr;
+  static std::string shown;
   const double now = std::chrono::duration<double>(Clock::now() - start).count();
-  static size_t logged = 0;
-  for (size_t i = 0; i < Script().size(); ++i) {
-    const Press& press = Script()[i];
-    if (now < press.at || now >= press.at + kHeld) continue;
-    if (press.name == "crash") *reinterpret_cast<volatile int*>(16) = 1;  // the crash report's own test
-    if (logged <= i) {
-      logged = i + 1;
-      REXLOG_INFO("[test input] {:.1f} s: {}", now, press.name);
+  const std::string screen = lrb::CurrentScreen();
+  if (!screen.empty() && screen != shown) {
+    shown = screen;
+    REXLOG_INFO("[test input] {:.1f} s: on {}", now, screen);
+  }
+  if (next < Script().size()) {
+    const Press& step = Script()[next];
+    if (step.screen ? screen == step.name : now >= since + step.at) {
+      since = now;
+      ++next;
+      held = nullptr;
+      if (!step.screen) {
+        held = &step;
+        REXLOG_INFO("[test input] {:.1f} s: {}", now, step.name);
+      }
     }
+  }
+  if (held && now < since + kHeld) {
+    const Press& press = *held;
+    if (press.name == "crash") *reinterpret_cast<volatile int*>(16) = 1;  // the crash report's own test
     base[state + 4] |= uint8_t(press.button >> 8);
     base[state + 5] |= uint8_t(press.button);
     if (press.button & kLeftTrigger) base[state + 6] = 0xFF;

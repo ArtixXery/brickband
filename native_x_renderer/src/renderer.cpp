@@ -1084,7 +1084,11 @@ Binding BindingOf(const Command& c) {
 HostTarget* TargetFor(const GuestSurface& surface, Binding binding = Binding::kUnknown) {
   bool output_size =
       surface && surface.width == g_profile->output_width && surface.height == g_profile->output_height;
-  bool reduced = g_reduced && (g_auto_reduced || (g_scene_view && !g_pair_views)) && output_size;
+  // Brick Band: the frame start's choice only for every view found from the draws, not just the ones over two frames.
+  // This game's flat screens (the legal notice, the title, some menus) draw with a perspective camera too, so a view
+  // starts in them that never reaches the upscale point: after its first draw the rest went into reduced targets nobody
+  // had cleared, which Present then put over the picture. Every frame left its trail (FSR 3.1 Balanced).
+  bool reduced = g_reduced && (g_auto_reduced || (g_scene_view && !g_auto_views)) && output_size;
   bool fraction = !output_size && g_profile->unscaled_screen_fractions && IsScreenFraction(surface);
   bool shadow = false;
   // A reduced copy of the screen is never a shadow map, also at the render scale 1, where D127 leaves it at that scale
@@ -2081,7 +2085,7 @@ void ExecuteQuery(const Command& c) {
     // Samples are reported at the game's scale: from the scale of the targets the query's draws go to, the
     // reduced one in an upscaled view (D49; for a view over two frames, the frame start's choice, D159).
     const RenderScale& scale =
-        g_reduced && (g_auto_reduced || (g_scene_view && !g_pair_views)) ? g_reduced_scale : g_scale;
+        g_reduced && (g_auto_reduced || (g_scene_view && !g_auto_views)) ? g_reduced_scale : g_scale;  // Brick Band
     g_queries.SetSampleScale(double(scale.x) * double(scale.y));
     // A synchronization point of the record queue: whether a query is open is read by prepare (UpscaleScene).
     g_device->queue().Sync([](IDeviceContext* context) { g_queries.Begin(context); });
@@ -3052,8 +3056,7 @@ bool Initialize(const Profile& profile, rex::system::IGraphicsSystem* graphics, 
     double guest_aspect = double(guest_width) / guest_height;
     double output_aspect = output.Height ? double(output.Width) / output.Height : guest_aspect;
     double asked_aspect = REXCVAR_GET(native_x_renderer_aspect);
-    // Brick Band: never narrower than the game's own: its cameras only widen, and a 16:10 screen stretched the image.
-    double image_aspect = asked_aspect > 0.0 ? asked_aspect : std::max(output_aspect, guest_aspect);
+    double image_aspect = asked_aspect > 0.0 ? asked_aspect : output_aspect;
     bool fill = profile.widens_cameras && REXCVAR_GET(native_x_renderer_fill_screen) &&
                 std::abs(image_aspect / guest_aspect - 1.0) > 0.01;
     double fit = fill ? std::min(double(output.Height) / guest_height,
@@ -3227,7 +3230,7 @@ bool Initialize(const Profile& profile, rex::system::IGraphicsSystem* graphics, 
         g_resolved.SetReducedScale(g_reduced_scale);  // D159's reduced variants
       }
       std::string what = !g_temporal ? fmt::format("{} not available, SMAA instead", provider)
-                         : g_reduced ? fmt::format("{} (experimental, D53): the 3D view drawn at {}x{} (scale "
+                         : g_reduced ? fmt::format("{} (D49): the 3D view drawn at {}x{} (scale "
                                                    "{:.3f}x{:.3f}), upscaled to {}x{} by {}",
                                                    g_upscaler.Name(), g_upscaler.input_width(),
                                                    g_upscaler.input_height(), g_reduced_scale.x, g_reduced_scale.y,

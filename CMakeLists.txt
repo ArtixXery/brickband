@@ -67,6 +67,7 @@ set(LRB_SOURCES
     src/main.cpp
     src/native_x_renderer_lrb.cpp
     src/options.cpp
+    src/pad_relay.cpp
     src/screen_effects.cpp
     src/screen_fx.cpp
     src/song_key.cpp

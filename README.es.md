@@ -3,6 +3,7 @@
 <p align="center">
   <a href="https://github.com/ArtixXery/brickband/releases/latest"><img alt="Descargar para Windows" src="https://img.shields.io/github/v/release/ArtixXery/brickband?style=for-the-badge&label=Descargar%20para%20Windows&color=d01012"></a>
   <a href="https://github.com/ArtixXery/brickband/releases"><img alt="Descargas" src="https://img.shields.io/github/downloads/ArtixXery/brickband/total?style=for-the-badge&label=Descargas&color=30363d"></a>
+  <a href="https://recomplauncher.com/game/brickband"><img alt="Steam Deck: compatible" src="https://img.shields.io/badge/Steam%20Deck-Compatible-2EA44F?style=for-the-badge&logo=steamdeck&logoColor=white"></a>
   <a href="https://ko-fi.com/artix04"><img alt="Invítame un café en Ko-fi" src="https://img.shields.io/badge/Ko--fi-Inv%C3%ADtame%20un%20caf%C3%A9-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white"></a>
 </p>
 
@@ -83,7 +84,7 @@ la cruceta, elige **Guitarra · Xbox 360** como estilo de juego en **Controles**
 - **Gráficos nativos:** dibujados con Vulkan a la resolución de tu pantalla, o por encima, con SMAA o FXAA.
 - **Reescalado:** AMD FSR 3.1, NVIDIA DLSS y DLAA, FSR 1 y NIS, para pantallas 4K o gráficas modestas.
 - **Más cuadros por segundo:** de 60 a 240 FPS, con la banda y el escenario en cada cuadro.
-- **Pantallas anchas:** el escenario llena las pantallas 21:9; la pista de notas y los menús conservan su forma.
+- **Pantallas anchas:** el escenario llena las pantallas 21:9 y 16:10; la pista de notas y los menús conservan su forma.
 - **Oclusión ambiental**, filtrado de texturas 16x y [paquetes de texturas](docs/textures.md).
 - **Un interruptor para cada efecto:** grano de película, resplandor, profundidad de campo, colores y estelas.
 
@@ -98,6 +99,7 @@ la cruceta, elige **Guitarra · Xbox 360** como estilo de juego en **Controles**
 </p>
 
 **Está hecho para PC**
+- **Steam Deck:** totalmente compatible. Funciona con Proton y los controles de la propia Deck, a pantalla completa.
 - **Cualquier mando** o el teclado, además de las guitarras de la consola.
 - **Perfiles y logros**, y un contador de FPS, simple o con gráfica.
 - **Cinco idiomas:** inglés, francés, alemán, italiano y español.

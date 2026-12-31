@@ -62,7 +62,7 @@ inline constexpr bool IsSpatial(int upscaler) { return upscaler == kUpscaleFsr1 
 
 // The upscaling's quality: how much smaller the image is drawn, per axis (AMD's FSR ratios; NVIDIA's NIS and DLSS
 // presets are the same within a few pixels). Native only for FSR 3.1 and DLSS (their antialiasing alone: Native AA,
-// DLAA); ultra quality only for FSR 1 and NIS. FSR 3.1's and DLSS's other modes are experimental (D53).
+// DLAA); ultra quality only for FSR 1 and NIS.
 enum UpscaleQuality : int {
   kQualityNative,
   kQualityUltra,

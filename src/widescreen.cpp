@@ -62,6 +62,13 @@ float LoadFloat(const uint8_t* base, uint32_t address) {
   return value;
 }
 
+void StoreFloat(uint8_t* base, uint32_t address, float value) {
+  uint32_t bits;
+  std::memcpy(&bits, &value, 4);
+  bits = __builtin_bswap32(bits);
+  std::memcpy(base + address, &bits, 4);
+}
+
 // RndCam fields (sub_82325DF8).
 constexpr uint32_t kCamYFov = 700;
 constexpr uint32_t kCamTargetTexture = 736;
@@ -98,12 +105,8 @@ void SetOutputSize(uint32_t width, uint32_t height) {
   double factor = 1.0;
   if (native_x_renderer::Renders()) {
     // NativeXRenderer renders at the output's aspect ratio when it fills it (the profile says these hooks widen the
-    // cameras): the hooks follow its factor, whatever lrb_ultrawide says. They widen views only: a
-    // screen taller than 16:9 keeps the image 16:9, with bars (native_x_renderer/src/renderer.cpp).
-    double native = native_x_renderer::AspectFactor();
-    if (native > 1.0) {
-      factor = native;
-    }
+    // cameras): the hooks follow its factor, whatever lrb_ultrawide says. Below 1 the screen is taller than 16:9.
+    factor = native_x_renderer::AspectFactor();
   } else if (REXCVAR_GET(lrb_ultrawide) && width > 0 && height > 0) {
     double aspect = double(width) / double(height);
     if (aspect > kGuestAspect) factor = aspect / kGuestAspect;
@@ -125,11 +128,29 @@ std::unique_ptr<rex::ui::ImGuiDialog> CreateMenuBars(rex::ui::ImGuiDrawer* drawe
 // frustum and the projection are built from next.
 void LRBCameraAspectHook(PPCRegister& r31, PPCRegister& f31) {
   const double factor = g_aspect_factor.load(std::memory_order_relaxed);
-  if (factor <= 1.0) return;
+  if (factor == 1.0) return;
   const uint8_t* base = GuestBase();
   if (!base) return;
   const uint32_t camera = r31.u32;
   if (LoadWord(base, camera + kCamTargetTexture) != 0) return;  // renders to a texture: its own aspect ratio
   if (LoadFloat(base, camera + kCamYFov) == 0.0f) return;        // a parallel projection (2D)
   f31.f64 /= factor;
+}
+
+REX_EXTERN(__imp__sub_82325DF8);
+
+// A camera's projection update (r3 the camera). On a screen taller than 16:9 its vertical field of view opens as much as
+// the screen is taller, for as long as the update takes: with f31 divided above, the view is as wide as the game's and
+// sees more above and below, and the frustum the game culls with too.
+REX_HOOK_RAW(sub_82325DF8) {
+  const double factor = g_aspect_factor.load(std::memory_order_relaxed);
+  const uint32_t camera = ctx.r3.u32;
+  const float fov = LoadFloat(base, camera + kCamYFov);
+  if (factor >= 1.0 || LoadWord(base, camera + kCamTargetTexture) != 0 || !(fov > 0.0f)) {
+    __imp__sub_82325DF8(ctx, base);
+    return;
+  }
+  StoreFloat(base, camera + kCamYFov, float(2.0 * std::atan(std::tan(double(fov) * 0.5) / factor)));
+  __imp__sub_82325DF8(ctx, base);
+  StoreFloat(base, camera + kCamYFov, fov);
 }

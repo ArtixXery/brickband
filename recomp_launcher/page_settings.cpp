@@ -671,7 +671,7 @@ void App::SettingsPage(const ImRect& rect) {
         bool leaving = !IsSpatial(o.upscaler) && IsSpatial(previous);
         if (entering && o.sharpness == kSharpnessOff) o.sharpness = kSharpnessMedium;
         if (leaving && o.sharpness == kSharpnessMedium) o.sharpness = kSharpnessOff;
-        // FSR 3.1 and DLSS start at their antialiasing alone (not experimental).
+        // FSR 3.1 and DLSS start at their antialiasing alone (the image at its full size).
         int quality = IsTemporal(o.upscaler) && !IsTemporal(previous) ? kQualityNative : o.upscale_quality;
         o.upscale_quality = FitUpscaleQuality(o.upscaler, quality, output, aspect);
       };
@@ -695,7 +695,7 @@ void App::SettingsPage(const ImRect& rect) {
           Size size = TemporalInputSize(o.upscaler, output, aspect, quality);
           std::snprintf(from, sizeof(from), t_.quality_from, SizeText(size).c_str());
           row.subs.push_back(quality == kQualityNative ? t_.quality_native_sub : from);
-          row.tags.push_back(quality == kQualityNative ? std::string() : std::string(t_.experimental));
+          row.tags.push_back(std::string());
         } else {
           row.values.push_back(names[quality]);
           // On the 3D scene only (3.27): the scene's size; otherwise the whole image's internal resolution.

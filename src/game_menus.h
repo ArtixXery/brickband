@@ -3,6 +3,7 @@
 
 #include <filesystem>
 #include <functional>
+#include <string>
 
 namespace lrb {
 
@@ -13,6 +14,9 @@ void AddExitOption(const std::filesystem::path& game_data_root, const std::files
 
 // `exit` closes the window, from any thread: what the option and the title screen's question call.
 void InitializeGameMenus(std::function<void()> exit);
+
+// The name of the screen the game is on, empty while it goes from one to another.
+std::string CurrentScreen();
 
 // Whether a song is on the screen: the stage, made for any width, and not a menu.
 bool StageShown();
